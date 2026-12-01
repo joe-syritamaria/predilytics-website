@@ -4,6 +4,23 @@ export default function GemlaFinancePricing() {
   return (
     <section id="gemla-finance" aria-label="GEMLA Finance pricing">
       <div className="mx-auto max-w-3xl text-center">
+        <div className="mb-10 rounded-2xl border border-blue-500/30 bg-blue-500/5 px-6 py-6">
+          <h3 className="text-xl font-semibold">
+            Already have premium access?
+          </h3>
+
+          <p className="mt-2 text-sm opacity-75">
+            Sign in to explore your GEMLA Finance premium forecasts.
+          </p>
+
+          <Link
+            href="/gemla-finance/premium-trial"
+            prefetch={false}
+            className="mt-4 inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-8 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            View Now
+          </Link>
+        </div>
         <span className="inline-flex rounded-full border border-blue-500/40 bg-blue-500/10 px-4 py-1 text-sm font-semibold text-blue-600 dark:text-blue-300">
           GEMLA Finance
         </span>

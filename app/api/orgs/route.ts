@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import {
+  auth,
+  clerkClient,
+  currentUser,
+} from "@clerk/nextjs/server";
 import { getEnterpriseSupabase } from "@/lib/supabase/enterprise";
 
 type CreateOrgPayload = {
@@ -12,6 +16,24 @@ export async function POST(request: Request) {
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const user = await currentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
+    if (user.privateMetadata?.gemlaFinanceTrial != null) {
+      return NextResponse.json(
+        {
+          error: "GEMLA Finance trial accounts cannot create organizations.",
+        },
+        { status: 403 }
+      );
+    }
 
   let body: CreateOrgPayload;
   try {

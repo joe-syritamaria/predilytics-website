@@ -1,7 +1,15 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default clerkMiddleware((auth) => {
-  auth.protect();
+export default clerkMiddleware(async (auth, req) => {
+  if (
+    req.nextUrl.pathname === "/gemla-finance/premium-trial"
+  ) {
+    // The trial page performs its own authentication
+    // and premium access verification.
+    return;
+  }
+
+  await auth.protect();
 });
 
 export const config = {
@@ -15,5 +23,6 @@ export const config = {
     "/gemla-zeta/dashboard(.*)",
     "/billing(.*)",
     "/enterprise(.*)",
+    "/gemla-finance/premium-trial",
   ],
 };
