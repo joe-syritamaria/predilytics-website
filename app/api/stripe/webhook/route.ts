@@ -71,7 +71,7 @@ async function grantGemlaEntitlement(params: {
   amountTotal: number | null;
   currency: string | null;
 }) {
-  const supabase = getEnterpriseSupabase();
+  const supabase = getEnterpriseSupabase().schema("gemla_zeta");
   const now = new Date().toISOString();
 
   const { error: orderError } = await supabase.from("gemla_orders").upsert(

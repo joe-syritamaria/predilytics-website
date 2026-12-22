@@ -2,7 +2,7 @@ import { getEnterpriseSupabase } from "@/lib/supabase/enterprise";
 import { GEMLA_PRODUCT_ID } from "./products";
 
 export async function getGemlaEntitlement(userId: string) {
-  const supabase = getEnterpriseSupabase();
+  const supabase = getEnterpriseSupabase().schema("gemla_zeta");
 
   const { data, error } = await supabase
     .from("gemla_entitlements")
