@@ -7,7 +7,7 @@ export async function logGemlaEvent(params: {
   request?: Request;
   metadata?: Record<string, unknown>;
 }) {
-  const supabase = getEnterpriseSupabase();
+  const supabase = getEnterpriseSupabase().schema("gemla_zeta");
 
   const headers = params.request?.headers;
   const ip =
