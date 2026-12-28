@@ -1,5 +1,6 @@
-import Sidebar from "./components/Sidebar";
 import MarketingFooter from "../components/MarketingFooter";
+import MarketingHeader from "../components/MarketingHeader";
+import { inter } from "../fonts/inter";
 
 export default function MoldPredictLayout({
   children,
@@ -7,13 +8,12 @@ export default function MoldPredictLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[rgb(var(--background))] text-[rgb(var(--foreground))]">
-      <Sidebar />
-      <div className="flex min-h-screen flex-col md:ml-64">
-        <main className="flex-1 pt-16 md:pt-0">{children}</main>
-        <MarketingFooter />
-      </div>
+    <div
+      className={`${inter.variable} ${inter.className} flex min-h-screen flex-col bg-[rgb(var(--background))] text-[rgb(var(--foreground))]`}
+    >
+      <MarketingHeader />
+      <main className="flex-1">{children}</main>
+      <MarketingFooter />
     </div>
   );
 }
-

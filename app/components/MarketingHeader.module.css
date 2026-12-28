@@ -1,0 +1,364 @@
+/* The site header. The top row is on every page that uses MarketingHeader;
+   product pages add a second row. Everything here is scoped to that component.
+   The sign-in button comes from UserStatusButton and is only dressed here. */
+
+.header {
+  --row: 72px;
+  --bar: #1e293b;
+  --line: #334155;
+  --edge: #64748b;
+  --strong: #fff;
+  --text: #cbd5e1;
+  --muted: #a3b1c6;
+  --brand: #6ea0ff;
+  --wash: rgb(148 163 184 / 0.14);
+
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:global(.light) .header {
+  --bar: #fff;
+  --line: #cbd5e1;
+  --strong: #0f172a;
+  --text: #334155;
+  --muted: #475569;
+  --brand: #1447e6;
+  --wash: rgb(21 93 252 / 0.08);
+
+  color-scheme: light;
+}
+
+.header :focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* on a product page the top row scrolls away and the product row stays in reach */
+.withProduct {
+  top: calc(-1 * var(--row));
+}
+
+/* links to a section stop just below the header */
+html:has(.header) {
+  scroll-padding-top: 5.5rem;
+}
+
+/* ---------- top row ---------- */
+
+.top {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+}
+
+.brand {
+  padding-block: 10px;
+  color: var(--brand);
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 32px;
+}
+
+/* the last icon has 11px of room around it; this lines the icon itself up with the page edge */
+.side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: auto -11px;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.item:hover,
+.item[aria-expanded="true"] {
+  background: var(--wash);
+  color: var(--strong);
+}
+
+.square {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.menuButton {
+  display: none;
+}
+
+/* the sign-in button and the signed-in badge, exactly as UserStatusButton provides them */
+.account {
+  display: flex;
+}
+
+/* hold the button's place while the sign-in service loads */
+.account:empty {
+  min-width: 82px;
+}
+
+.account > button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--strong);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.account > button:hover {
+  background: var(--wash);
+}
+
+.account > div {
+  min-height: 44px;
+  padding: 5px 12px 5px 6px;
+  border-color: var(--edge);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.account > div > span {
+  max-width: 15ch;
+  overflow: hidden;
+  color: var(--strong);
+  text-overflow: ellipsis;
+}
+
+/* ---------- menus ---------- */
+
+.group {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1;
+  min-width: 268px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bar);
+  box-shadow: 0 18px 44px rgb(2 6 23 / 0.38);
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.menuLink:hover {
+  background: var(--wash);
+  color: var(--strong);
+}
+
+.icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+.product .icon {
+  width: 30px;
+  height: 30px;
+}
+
+.sheet {
+  max-height: calc(100dvh - var(--row));
+  padding: 8px 12px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+}
+
+.sheetTitle {
+  display: block;
+  padding: 14px 12px 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.sheetEnd {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- product row ---------- */
+
+.productRow {
+  border-top: 1px solid var(--line);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.product {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  color: var(--strong);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabList {
+  display: flex;
+  gap: 26px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  border-block: 3px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--strong);
+}
+
+.tab[aria-current="page"] {
+  border-bottom-color: var(--brand);
+  color: var(--strong);
+}
+
+.tabs :focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 1240px) {
+  .account > div {
+    padding: 5px;
+  }
+
+  .account > div > span {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nav,
+  .wide {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 639px) {
+  .header {
+    --row: 64px;
+  }
+
+  .side {
+    gap: 2px;
+  }
+
+  .account > button {
+    padding-inline: 12px;
+  }
+
+  .tabs,
+  .tabList {
+    gap: 22px;
+  }
+}
+
+@media (max-width: 399px) {
+  .menuButton {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .menuButton span {
+    display: none;
+  }
+}
+
+@media (max-width: 339px) {
+  .wrap {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}

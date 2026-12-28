@@ -1,0 +1,399 @@
+/* "Where is your mold in its life?" on the MoldPredict page. Scoped to MoldLife.tsx.
+   The ".moldLife" prefix lets these colors win over the h2 and p rules in globals.css. */
+
+.moldLife {
+  --ground: #0f172a;
+  --panel: #1e293b;
+  --line: #334155;
+  --edge: #64748b;
+  --head: #fff;
+  --strong: #fff;
+  --text: #cbd5e1;
+  --muted: #a3b1c6;
+  --blue: #155dfc;
+  --blue-deep: #1447e6;
+  --mark: #6ea0ff;
+  --wash: rgb(148 163 184 / 0.14);
+
+  container: mold-life / inline-size;
+  background: var(--ground);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:global(.light) .moldLife {
+  --ground: #f8fafc;
+  --panel: #fff;
+  --line: #cbd5e1;
+  --head: #1447e6;
+  --strong: #0f172a;
+  --text: #334155;
+  --muted: #475569;
+  --mark: #1447e6;
+  --wash: rgb(21 93 252 / 0.08);
+
+  color-scheme: light;
+}
+
+.moldLife :focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* same width and side padding as the other sections */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: clamp(56px, 6.6cqi, 96px) 1.5rem;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 700px;
+}
+
+.moldLife .title {
+  color: var(--head);
+  font-size: clamp(29px, 2.8cqi, 40px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+.moldLife .lead {
+  color: var(--text);
+  font-size: clamp(17px, 1.4cqi, 19px);
+  line-height: 1.6;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 356px;
+  align-items: start;
+  gap: clamp(32px, 4.4cqi, 64px);
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- five classes under one line ---------- */
+
+.board {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  column-gap: 18px;
+  padding-top: 50px;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  padding: 0 14px;
+  border-radius: 10px;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.lane strong {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lane span {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.lane:hover {
+  background: var(--wash);
+}
+
+.lane[aria-pressed="true"] {
+  background: var(--blue);
+}
+
+.lane[aria-pressed="true"] strong,
+.lane[aria-pressed="true"] span {
+  color: #fff;
+}
+
+.chart {
+  position: relative;
+  height: 300px;
+}
+
+.grid,
+.scale svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--line);
+}
+
+.bar,
+.used {
+  position: absolute;
+  left: 0;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.bar {
+  min-width: 4px;
+  background: var(--wash);
+  transition: width 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.chosen {
+  border-color: var(--mark);
+  background: repeating-linear-gradient(-45deg, var(--mark) 0 1.5px, transparent 1.5px 8px);
+}
+
+.runsPast {
+  border-right: 0;
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+
+.used {
+  border-color: var(--mark);
+  background: var(--blue);
+}
+
+/* a range input drawn as one draggable line across all five classes */
+.line {
+  position: absolute;
+  top: 0;
+  left: -22px;
+  width: calc(100% + 44px);
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.line::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+
+.line::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+
+.line::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  background: linear-gradient(90deg, transparent 20.5px, var(--strong) 20.5px 23.5px, transparent 23.5px);
+}
+
+.line::-moz-range-thumb {
+  width: 44px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 20.5px, var(--strong) 20.5px 23.5px, transparent 23.5px);
+}
+
+.flag {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--strong);
+  color: var(--ground);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.scale {
+  position: relative;
+  grid-column: 2;
+  height: 44px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale svg {
+  height: 14px;
+  stroke: var(--muted);
+}
+
+.scale span {
+  position: absolute;
+  top: 22px;
+  transform: translateX(-50%);
+}
+
+.scale span:first-of-type {
+  left: 0;
+  transform: none;
+}
+
+.moldLife .source {
+  max-width: 46em;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* ---------- numbers and result ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--strong);
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ground);
+  color: var(--strong);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 172px;
+}
+
+.moldLife .resultTitle {
+  color: var(--head);
+  font-size: 29px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  font-variant-numeric: tabular-nums;
+}
+
+.moldLife .resultNote {
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background: var(--blue-deep);
+}
+
+/* ---------- sizes, measured on the section itself ---------- */
+
+@container mold-life (max-width: 1040px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result {
+    min-height: 0;
+  }
+}
+
+@container mold-life (max-width: 860px) {
+  .board {
+    grid-template-columns: 134px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .lane {
+    padding: 0 12px;
+  }
+
+  .lane span {
+    font-size: 13px;
+  }
+}
+
+/* on a phone, keep 0 and the two numbers that matter: halfway and the guideline */
+@container mold-life (max-width: 520px) {
+  .scale span:nth-of-type(even) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .lane,
+  .button {
+    transition: none;
+  }
+}
