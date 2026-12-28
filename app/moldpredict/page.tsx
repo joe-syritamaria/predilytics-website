@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Hero from "./components/Hero";
+import MoldLife from "./components/MoldLife";
 import ProblemSolution from "./components/ProblemSolution";
 import ProductOverview from "./components/ProductOverview";
 import Pricing from "./components/Pricing";
@@ -21,6 +22,11 @@ export default function Home() {
             setShowHowItWorks(true);
           }}
         />
+      </section>
+
+      {/* WHERE IS YOUR MOLD IN ITS LIFE */}
+      <section id="mold-life" aria-labelledby="mold-life-title">
+        <MoldLife />
       </section>
 
       {/* PRODUCT */}

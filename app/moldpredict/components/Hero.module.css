@@ -1,0 +1,419 @@
+/* MoldPredict hero. It stays dark in both themes, because the clip is a dark
+   scene. Everything here is scoped to Hero.tsx, so no other section changes.
+   The ".hero" prefix lets these colors win over the h1 and p rules in globals.css. */
+
+.hero {
+  --ground: #0f172a;
+  --line: #334155;
+  --edge: #64748b;
+  --strong: #fff;
+  --text: #cbd5e1;
+  --muted: #a3b1c6;
+  --blue: #155dfc;
+  --blue-deep: #1447e6;
+  --blue-soft: #6ea0ff;
+  --amber: #ffb454;
+  --wash: rgb(148 163 184 / 0.14);
+
+  container: hero / inline-size;
+  background: var(--ground);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero :focus-visible {
+  outline: 3px solid var(--blue-soft);
+  outline-offset: 3px;
+}
+
+/* same width and side padding as the sections below */
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* ---------- title and clip ---------- */
+
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(540px, 42cqi, 780px);
+  overflow: hidden;
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: min(560px, 47cqi);
+  padding-block: 60px 52px;
+}
+
+.label {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: var(--blue-deep);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.hero .title {
+  color: var(--strong);
+  font-size: clamp(35px, 4.3cqi, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.hero .lead {
+  color: var(--text);
+  font-size: clamp(17px, 1.5cqi, 19px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+.media,
+.clip,
+.scrim {
+  position: absolute;
+  inset: 0;
+}
+
+/* the picture runs past the right edge, which brings the mold clear of the text */
+.clip {
+  left: 17%;
+  width: 90%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.scrim {
+  background: linear-gradient(
+    90deg,
+    #0f172a 20%,
+    rgb(15 23 42 / 0.92) 36%,
+    rgb(15 23 42 / 0.82) 48%,
+    rgb(15 23 42 / 0) 63%
+  );
+}
+
+/* ---------- buttons ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--blue-deep);
+}
+
+.outline {
+  border-color: var(--edge);
+  color: var(--strong);
+}
+
+.outline:hover {
+  background: var(--wash);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: -8px 0 0 -14px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  color: var(--blue-soft);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  transition: background-color 0.15s;
+}
+
+.link:hover {
+  background: var(--wash);
+}
+
+/* ---------- cycle strip ---------- */
+
+.strip {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px 24px;
+  padding-block: 20px 22px;
+}
+
+.toggle {
+  min-width: 122px;
+}
+
+.notes {
+  display: grid;
+}
+
+.notes > div {
+  grid-area: 1 / 1;
+}
+
+.waiting {
+  visibility: hidden;
+}
+
+.hero .phaseName {
+  color: var(--strong);
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.hero .phaseNote {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.plot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.pressure {
+  color: var(--blue-soft);
+}
+
+.heat {
+  color: var(--amber);
+}
+
+.caveat {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.chart {
+  position: relative;
+  height: 84px;
+}
+
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.grid {
+  stroke: rgb(148 163 184 / 0.34);
+  stroke-width: 1;
+}
+
+.heatLine {
+  stroke: var(--amber);
+  stroke-width: 2.5;
+}
+
+.pressureLine {
+  stroke: var(--blue-soft);
+  stroke-width: 2.5;
+}
+
+.ticks {
+  display: none;
+  grid-template-columns: 20fr 14fr 23fr 27fr 16fr;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.ticks span {
+  padding-left: 8px;
+  white-space: nowrap;
+}
+
+.ticks span:first-child {
+  padding-left: 0;
+}
+
+/* a range input drawn as one draggable line across the whole chart */
+.line {
+  position: absolute;
+  top: -8px;
+  left: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 16px);
+  margin: 0;
+  border-radius: 6px;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.line::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+
+.line::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+
+.line::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 100%;
+  border: 0;
+  background:
+    radial-gradient(circle at 12px 8px, var(--strong) 0 6.5px, transparent 7px),
+    linear-gradient(90deg, transparent 11px, var(--strong) 11px 13px, transparent 13px);
+}
+
+.line::-moz-range-thumb {
+  width: 24px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 12px 8px, var(--strong) 0 6.5px, transparent 7px),
+    linear-gradient(90deg, transparent 11px, var(--strong) 11px 13px, transparent 13px);
+}
+
+/* ---------- sizes, measured on the hero itself ---------- */
+
+@container hero (min-width: 700px) {
+  .ticks {
+    display: grid;
+  }
+}
+
+@container hero (min-width: 1100px) {
+  .row {
+    grid-template-columns: auto 236px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .plot {
+    grid-column: auto;
+  }
+}
+
+@container hero (max-width: 859px) {
+  .top {
+    display: block;
+    min-height: 0;
+  }
+
+  .copy {
+    max-width: 640px;
+    padding-block: 44px 36px;
+  }
+
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+  }
+
+  .clip {
+    left: 0;
+    width: 100%;
+    object-position: 88% 50%;
+  }
+
+  .scrim {
+    display: none;
+  }
+}
+
+@container hero (max-width: 559px) {
+  .media {
+    aspect-ratio: 5 / 4;
+  }
+
+  .legend {
+    column-gap: 12px;
+    font-size: 13px;
+  }
+}
+
+@container hero (max-width: 439px) {
+  .actions {
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .link {
+    transition: none;
+  }
+}
