@@ -1,0 +1,430 @@
+/* GEMLA Design-Prover hero: the MoldPredict hero with a picture in place of the clip.
+   It stays dark in both themes, because the picture is dark. Scoped to Hero.tsx.
+   The ".hero" prefix lets these colors win over the h1 and p rules in globals.css. */
+
+.hero {
+  --ground: #0f172a;
+  --line: #334155;
+  --edge: #64748b;
+  --strong: #fff;
+  --text: #cbd5e1;
+  --muted: #a3b1c6;
+  --blue: #155dfc;
+  --blue-deep: #1447e6;
+  --blue-soft: #6ea0ff;
+  --teal: #2ee0c4;
+  --amber: #ffb454;
+  --wash: rgb(148 163 184 / 0.14);
+
+  container: hero / inline-size;
+  background: var(--ground);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero :focus-visible {
+  outline: 3px solid var(--blue-soft);
+  outline-offset: 3px;
+}
+
+/* same width and side padding as the sections below */
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* ---------- title and picture ---------- */
+
+.top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(540px, 42cqi, 1080px);
+  overflow: hidden;
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: min(540px, 45cqi);
+  padding-block: 60px 52px;
+}
+
+.label {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: var(--blue-deep);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.hero .title {
+  color: var(--strong);
+  font-size: clamp(35px, 4.3cqi, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.hero .lead {
+  color: var(--text);
+  font-size: clamp(17px, 1.5cqi, 19px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.media,
+.scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.scrim {
+  z-index: 1;
+}
+
+/* the picture starts beside the text and ends at the right edge */
+.picture {
+  position: absolute;
+  inset-block: 0;
+  left: 14%;
+  width: 88%;
+}
+
+.shot {
+  object-fit: cover;
+  object-position: 50% 42%;
+  opacity: 0;
+}
+
+/* the new picture appears over the one before it, so nothing else shows through */
+.under {
+  opacity: 1;
+}
+
+.shown {
+  z-index: 1;
+  opacity: 1;
+  animation: appear 0.6s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.scrim {
+  background: linear-gradient(
+    90deg,
+    #0f172a 18%,
+    rgb(15 23 42 / 0.86) 34%,
+    rgb(15 23 42 / 0.6) 45%,
+    rgb(15 23 42 / 0) 56%
+  );
+}
+
+/* ---------- buttons ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--blue-deep);
+}
+
+.outline {
+  border-color: var(--edge);
+  color: var(--strong);
+}
+
+.outline:hover {
+  background: var(--wash);
+}
+
+/* ---------- four steps ---------- */
+
+.strip {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px 24px;
+  padding-block: 20px 22px;
+}
+
+.toggle {
+  min-width: 122px;
+}
+
+.notes {
+  display: grid;
+}
+
+.notes > div {
+  grid-area: 1 / 1;
+}
+
+.waiting {
+  visibility: hidden;
+}
+
+.hero .stepName {
+  color: var(--strong);
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.hero .stepNote {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.track {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  color: var(--strong);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.linked::before {
+  background: var(--blue-soft);
+}
+
+.proved::before {
+  background: var(--teal);
+}
+
+.again::before {
+  background: var(--amber);
+}
+
+.caveat {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 4px 6px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+/* the line above each step fills as the steps play */
+.step::before,
+.step::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.step::after {
+  background: var(--blue-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.step:hover,
+.step[aria-current] {
+  color: var(--strong);
+}
+
+.done::after,
+.step[aria-current]::after {
+  transform: none;
+}
+
+.running[aria-current]::after {
+  animation: fill 3s linear;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+/* ---------- sizes, measured on the hero itself ---------- */
+
+@container hero (min-width: 1100px) {
+  .row {
+    grid-template-columns: auto 252px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .track {
+    grid-column: auto;
+  }
+}
+
+@container hero (max-width: 859px) {
+  .top {
+    display: block;
+    min-height: 0;
+  }
+
+  .copy {
+    max-width: 640px;
+    padding-block: 44px 36px;
+  }
+
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+  }
+
+  .picture {
+    left: 0;
+    width: 100%;
+  }
+
+  .shot {
+    object-position: 96% 50%;
+  }
+
+  .scrim {
+    display: none;
+  }
+}
+
+@container hero (max-width: 559px) {
+  .media {
+    aspect-ratio: 5 / 4;
+  }
+
+  .legend {
+    column-gap: 14px;
+    font-size: 13px;
+  }
+
+  .step {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: 15px;
+  }
+
+  .number {
+    font-size: 13px;
+  }
+}
+
+@container hero (max-width: 359px) {
+  .step {
+    padding-inline: 0;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+}
+
+@container hero (max-width: 439px) {
+  .actions {
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .step {
+    transition: none;
+  }
+
+  .shown,
+  .running[aria-current]::after {
+    animation: none;
+  }
+}
