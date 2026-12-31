@@ -23,6 +23,7 @@ export type Product = {
 
 const MOLDPREDICT_ICON = "/logos/MoldPredict Logo.jpeg";
 const FINANCE_ICON = "/logos/GEMLA Finance.png";
+const DESIGN_PROVER_ICON = "/logos/GEMLA Design-Prover.png";
 
 export const MENUS: { name: string; links: NavLink[] }[] = [
   {
@@ -30,6 +31,7 @@ export const MENUS: { name: string; links: NavLink[] }[] = [
     links: [
       { label: "MoldPredict", href: "/moldpredict", icon: MOLDPREDICT_ICON },
       { label: "GEMLA Finance", href: "/gemla-finance", icon: FINANCE_ICON },
+      { label: "GEMLA Design-Prover", href: "/gemla-design-prover", icon: DESIGN_PROVER_ICON },
     ],
   },
   {
@@ -78,6 +80,16 @@ export const PRODUCTS: Product[] = [
         inFrame: { frame: "gemla-finance-dashboard", heading: "h-audit" },
       },
       { label: "Pricing", href: "/gemla-finance/pricing" },
+    ],
+  },
+  {
+    name: "GEMLA Design-Prover",
+    icon: DESIGN_PROVER_ICON,
+    pages: ["/gemla-design-prover"],
+    tabs: [
+      { label: "Overview", href: "/gemla-design-prover" },
+      { label: "Downloads", href: "/gemla-design-prover/downloads" },
+      { label: "Pricing", href: "/gemla-design-prover#pricing" },
     ],
   },
 ];
