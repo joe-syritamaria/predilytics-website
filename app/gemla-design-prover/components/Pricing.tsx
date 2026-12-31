@@ -2,22 +2,13 @@ import { Check } from "lucide-react";
 import styles from "../DesignProver.module.css";
 import ComingSoon from "./ComingSoon";
 
-const PLANS = [
-  {
-    name: "Free",
-    text: "See how a mold design goes from its files to a release.",
-    points: ["Three worked examples", "View, export and verify certificates", "Guides and installation check"],
-  },
-  {
-    name: "Certify",
-    text: "Certify your own designs, and carry the evidence through every change.",
-    points: ["Your own projects, from files to release", "Change orders that reuse evidence", "Your company’s own standard"],
-  },
-  {
-    name: "Certify with envelopes",
-    text: "Plan variants and platforms around the tooling you already have.",
-    points: ["Everything in Certify", "Certified ranges of feasible designs", "Options for changes that are still a concept"],
-  },
+const INCLUDED = [
+  "Your own projects, from files to release",
+  "Change orders that reuse evidence",
+  "Your company’s own standard",
+  "Certified ranges of feasible designs",
+  "Options for changes that are still a concept",
+  "Certificates that customers and auditors can verify",
 ];
 
 export default function Pricing() {
@@ -29,27 +20,27 @@ export default function Pricing() {
             Pricing
           </h2>
           <p className={styles.lead}>
-            Each license is paid once for the number of computers you need and has
-            no end date. New versions are included for one year.
+            One plan for engineering teams, with everything Design-Prover does.
           </p>
         </div>
 
-        <div className={styles.plans}>
-          {PLANS.map(({ name, text, points }) => (
-            <div key={name} className={styles.card}>
-              <h3 className={styles.planName}>{name}</h3>
-              <p>{text}</p>
-              <ul className={styles.included}>
-                {points.map((point) => (
-                  <li key={point}>
-                    <Check size={20} aria-hidden="true" className={styles.proved} />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-              <ComingSoon what={`${name} plan`} />
-            </div>
-          ))}
+        <div className={`${styles.card} ${styles.plan}`}>
+          <div className={styles.offer}>
+            <h3 className={styles.planName}>Enterprise</h3>
+            <p>
+              Certify your own designs, and carry the evidence through every
+              change.
+            </p>
+            <ComingSoon what="Enterprise plan" />
+          </div>
+          <ul className={styles.included}>
+            {INCLUDED.map((item) => (
+              <li key={item}>
+                <Check size={20} aria-hidden="true" className={styles.proved} />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
