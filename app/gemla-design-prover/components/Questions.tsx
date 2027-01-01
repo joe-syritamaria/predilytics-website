@@ -1,4 +1,3 @@
-import { Layers, MonitorCheck, UserCheck } from "lucide-react";
 import styles from "../DesignProver.module.css";
 
 const QUESTIONS = [
@@ -18,14 +17,14 @@ const QUESTIONS = [
     result: "A DFM report with affected and kept properties and up to three simulated options",
   },
   {
-    question: "Which designs stay within this tooling?",
+    question: "Can we verify the limits on each tool?",
     who: "Program and variant planning",
     result: "A certified range, with the requirement that limits each side",
   },
   {
     question: "Can someone else check the result independently?",
     who: "Customer, auditor",
-    result: "A certificate that the Lean proof checker verifies on its own",
+    result: "Certified by the Lean proof checker",
   },
 ];
 
@@ -33,24 +32,6 @@ const DECISIONS = [
   { name: "PASS", color: "proved", note: "ECO requirements supported." },
   { name: "FAIL", color: "stop", note: "Geometry violation detected." },
   { name: "UNRESOLVED", color: "again", note: "Flag for physical review." },
-];
-
-const FACTS = [
-  {
-    Icon: Layers,
-    title: "Beside the tools you use",
-    text: "Works alongside CAD, CAE and PLM, and does not replace them.",
-  },
-  {
-    Icon: MonitorCheck,
-    title: "On your own computer",
-    text: "CAD models, tables, standards and reports stay in your project folder.",
-  },
-  {
-    Icon: UserCheck,
-    title: "With your engineers",
-    text: "A certificate supports the decision. The release for production stays with the responsible engineers.",
-  },
 ];
 
 export default function Questions() {
@@ -62,10 +43,11 @@ export default function Questions() {
             A verification layer for existing engineering tools
           </h2>
           <p className={styles.lead}>
-            Design-Prover reads your STEP model, tables and data sheets, checks them
-            against your own standard, and answers with a decision an engineer can
-            read. It starts with injection mold tooling, followed by sheet metal
-            parts with their tools and fixtures.
+            Design-Prover reads 3D CAD models, BOMs and material datasheets,
+            validates them against tooling standards, and reports decisions an
+            engineer can read. It starts by evaluating plastics geometry and
+            tooling, followed by subsequent operations with their tools and
+            fixtures.
           </p>
         </div>
 
@@ -96,21 +78,6 @@ export default function Questions() {
             </p>
           ))}
         </div>
-
-        <div className={styles.points}>
-          {FACTS.map(({ Icon, title, text }) => (
-            <div key={title}>
-              <Icon size={26} aria-hidden="true" className={styles.icon} />
-              <h3 className={styles.subtitle}>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-
-        <p className={styles.caveat}>
-          In development, and shown on illustrative products so far. Results depend
-          on complete dependency accounting, valid evidence and declared assumptions.
-        </p>
       </div>
     </section>
   );

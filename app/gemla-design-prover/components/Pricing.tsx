@@ -1,14 +1,22 @@
-import { Check } from "lucide-react";
 import styles from "../DesignProver.module.css";
 import ComingSoon from "./ComingSoon";
 
-const INCLUDED = [
-  "Your own projects, from files to release",
-  "Change orders that reuse evidence",
-  "Your company’s own standard",
-  "Certified ranges of feasible designs",
-  "Options for changes that are still a concept",
-  "Certificates that customers and auditors can verify",
+const PLANS = [
+  {
+    name: "Pay per report",
+    where: "On the website",
+    text: "Use GEMLA Design-Prover on the website and pay for each report you download.",
+  },
+  {
+    name: "30-day access",
+    where: "On the website",
+    text: "Use GEMLA Design-Prover on the website for 30 days, with unlimited report downloads.",
+  },
+  {
+    name: "Enterprise",
+    where: "Desktop application",
+    text: "A perpetual license with a one-time payment, including the desktop application download.",
+  },
 ];
 
 export default function Pricing() {
@@ -20,27 +28,20 @@ export default function Pricing() {
             Pricing
           </h2>
           <p className={styles.lead}>
-            One plan for engineering teams, with everything Design-Prover does.
+            Three ways to use GEMLA Design-Prover, online or on your own computer.
           </p>
         </div>
 
-        <div className={`${styles.card} ${styles.plan}`}>
-          <div className={styles.offer}>
-            <h3 className={styles.planName}>Enterprise</h3>
-            <p>
-              Certify your own designs, and carry the evidence through every
-              change.
-            </p>
-            <ComingSoon what="Enterprise plan" />
-          </div>
-          <ul className={styles.included}>
-            {INCLUDED.map((item) => (
-              <li key={item}>
-                <Check size={20} aria-hidden="true" className={styles.proved} />
-                {item}
-              </li>
-            ))}
-          </ul>
+        <div className={styles.plans}>
+          {PLANS.map(({ name, where, text }) => (
+            <div key={name} className={styles.card}>
+              <h3 className={styles.planName}>{name}</h3>
+              <p className={styles.fileName}>{where}</p>
+              <p>{text}</p>
+              <p className={styles.price}>Price to be determined</p>
+              <ComingSoon what={name} />
+            </div>
+          ))}
         </div>
       </div>
     </section>
