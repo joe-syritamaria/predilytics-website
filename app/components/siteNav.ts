@@ -88,6 +88,7 @@ export const PRODUCTS: Product[] = [
     pages: ["/gemla-design-prover"],
     tabs: [
       { label: "Overview", href: "/gemla-design-prover" },
+      { label: "Online app", href: "/gemla-design-prover/online" },
       { label: "Downloads", href: "/gemla-design-prover/downloads" },
       { label: "Pricing", href: "/gemla-design-prover#pricing" },
     ],
