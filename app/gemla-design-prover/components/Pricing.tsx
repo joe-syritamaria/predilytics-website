@@ -1,3 +1,4 @@
+import { ENTERPRISE_LINK } from "../contact";
 import styles from "../DesignProver.module.css";
 import ComingSoon from "./ComingSoon";
 
@@ -6,16 +7,23 @@ const PLANS = [
     name: "Pay per report",
     where: "On the website",
     text: "Use GEMLA Design-Prover on the website and pay for each report you download.",
+    price: "$249",
+    unit: "per report download",
   },
   {
     name: "30-day access",
     where: "On the website",
     text: "Use GEMLA Design-Prover on the website for 30 days, with unlimited report downloads.",
+    price: "$999",
+    unit: "for 30 days",
   },
   {
     name: "Enterprise",
     where: "Desktop application",
     text: "A perpetual license with a one-time payment, including the desktop application download.",
+    price: "Let’s talk",
+    unit: "one-time payment",
+    contact: true,
   },
 ];
 
@@ -33,13 +41,21 @@ export default function Pricing() {
         </div>
 
         <div className={styles.plans}>
-          {PLANS.map(({ name, where, text }) => (
+          {PLANS.map(({ name, where, text, price, unit, contact }) => (
             <div key={name} className={styles.card}>
               <h3 className={styles.planName}>{name}</h3>
               <p className={styles.fileName}>{where}</p>
+              <p className={styles.price}>
+                <strong>{price}</strong> {unit}
+              </p>
               <p>{text}</p>
-              <p className={styles.price}>Price to be determined</p>
-              <ComingSoon what={name} />
+              {contact ? (
+                <a href={ENTERPRISE_LINK} className={`${styles.button} ${styles.choose}`}>
+                  Discuss enterprise pricing
+                </a>
+              ) : (
+                <ComingSoon what={name} />
+              )}
             </div>
           ))}
         </div>
