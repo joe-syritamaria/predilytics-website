@@ -18,6 +18,8 @@ type Numbers = Record<(typeof FIELDS)[number]["key"], number>;
 const START = Object.fromEntries(FIELDS.map(({ key, start }) => [key, start])) as Numbers;
 
 const format = (amount: number) => Math.round(amount).toLocaleString("en-US");
+const formatHours = (hours: number) =>
+  hours.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
 function NumberField({
   label,
@@ -64,8 +66,7 @@ function NumberField({
 export default function Savings() {
   const [numbers, setNumbers] = useState(START);
 
-  const hours = numbers.changes * numbers.hours;
-  const cost = hours * numbers.rate;
+  const cost = numbers.hours * numbers.rate; // of one change
   const share = (numbers.covered * numbers.saved) / 10_000; // of all review labor
 
   return (
@@ -73,11 +74,12 @@ export default function Savings() {
       <div className={styles.wrap}>
         <div className={styles.intro}>
           <h2 id="savings-title" className={styles.title}>
-            What could one engineering program save?
+            What could GEMLA <span className={styles.whole}>Design-Prover</span> save in
+            one ECO?
           </h2>
           <p className={styles.lead}>
-            The hidden cost is repeated engineering time. Put in your own numbers
-            to see it for your program.
+            The hidden cost is repeated engineering time. Change the numbers below
+            to estimate.
           </p>
         </div>
 
@@ -97,30 +99,37 @@ export default function Savings() {
           <div className={styles.outcome} role="status">
             <div className={styles.cost}>
               <p>
-                Current workflow <strong>${format(cost)}</strong>
+                Current workflow, one ECO <strong>${format(cost)}</strong>
               </p>
               <span style={{ width: cost ? "100%" : 0 }} />
             </div>
             <div className={`${styles.cost} ${styles.with}`}>
               <p>
-                With Design-Prover <strong>${format(cost * (1 - share))}</strong>
+                With Design-Prover, on average <strong>${format(cost * (1 - share))}</strong>
               </p>
               <span style={{ width: cost ? `${(1 - share) * 100}%` : 0 }} />
             </div>
-            <div>
-              <p className={styles.amount}>${format(cost * share)}</p>
-              <p>
-                Potential gross savings per year: {format(hours * share)}&nbsp;hours,
-                or {Math.round(share * 100)}% less labor.
-              </p>
+            <div className={styles.gains}>
+              <div>
+                <p className={styles.amount}>${format(cost * share)}</p>
+                <p>
+                  Average savings in one ECO: {formatHours(numbers.hours * share)}&nbsp;hours,
+                  or {Math.round(share * 100)}% less labor
+                </p>
+              </div>
+              <div>
+                <p className={styles.amount}>${format(cost * share * numbers.changes)}</p>
+                <p>
+                  Savings per year across {format(numbers.changes)} change requests:{" "}
+                  {format(numbers.hours * share * numbers.changes)}&nbsp;hours
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         <p className={styles.caveat}>
-          Scenario assumptions, not surveyed industry averages, a price quote or a
-          guarantee. Gross savings are before deployment and license costs. Rework
-          and delay costs are excluded.
+          For illustrative purposes only, actual savings vary case by case.
         </p>
       </div>
     </section>
