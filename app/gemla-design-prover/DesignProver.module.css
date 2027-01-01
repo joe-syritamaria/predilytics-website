@@ -2,6 +2,8 @@
    The ".page" prefix lets these colors win over the h1, h2, h3 and p rules in globals.css. */
 
 .page {
+  scroll-margin-top: 3rem; /* a link to one of these pages arrives at its very top */
+
   --base: #0f172a;
   --raised: #1e293b;
   --line: #334155;
@@ -844,6 +846,22 @@
 .choose {
   width: 100%;
   margin-top: auto;
+}
+
+.page .tag,
+.tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--strong);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.fileName .tag {
+  margin: -4px 0 -4px 10px; /* keeps the line, and so the prices, level with Enterprise */
 }
 
 .page .planName {
