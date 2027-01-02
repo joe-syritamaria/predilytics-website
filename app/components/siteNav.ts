@@ -24,6 +24,7 @@ export type Product = {
 const MOLDPREDICT_ICON = "/logos/MoldPredict Logo.jpeg";
 const FINANCE_ICON = "/logos/GEMLA Finance.png";
 const DESIGN_PROVER_ICON = "/logos/GEMLA Design-Prover.png";
+const TOOLING_PROVER_ICON = "/logos/GEMLA Tooling Prover.png";
 
 export const MENUS: { name: string; links: NavLink[] }[] = [
   {
@@ -32,6 +33,7 @@ export const MENUS: { name: string; links: NavLink[] }[] = [
       { label: "MoldPredict", href: "/moldpredict", icon: MOLDPREDICT_ICON },
       { label: "GEMLA Finance", href: "/gemla-finance", icon: FINANCE_ICON },
       { label: "GEMLA Design-Prover", href: "/gemla-design-prover", icon: DESIGN_PROVER_ICON },
+      { label: "GEMLA Tooling Prover", href: "/gemla-tooling-prover", icon: TOOLING_PROVER_ICON },
     ],
   },
   {
@@ -91,6 +93,16 @@ export const PRODUCTS: Product[] = [
       { label: "Online app", href: "/gemla-design-prover/online" },
       { label: "Downloads", href: "/gemla-design-prover/downloads" },
       { label: "Pricing", href: "/gemla-design-prover#pricing" },
+    ],
+  },
+  {
+    name: "GEMLA Tooling Prover",
+    icon: TOOLING_PROVER_ICON,
+    pages: ["/gemla-tooling-prover"],
+    tabs: [
+      { label: "Overview", href: "/gemla-tooling-prover" },
+      { label: "Online app", href: "/gemla-tooling-prover/online" },
+      { label: "Pricing", href: "/gemla-tooling-prover#pricing" },
     ],
   },
 ];

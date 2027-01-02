@@ -40,6 +40,11 @@ export default function MarketingFooter() {
                     GEMLA Design-Prover
                   </Link>
                 </li>
+                <li>
+                  <Link href="/gemla-tooling-prover" className="whitespace-nowrap hover:text-blue-700 focus-visible:ring-2 focus-visible:ring-blue-300">
+                    GEMLA Tooling Prover
+                  </Link>
+                </li>
               </ul>
             </div>
 

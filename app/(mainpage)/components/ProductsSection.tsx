@@ -169,6 +169,55 @@ export function ProductsSection() {
           </Link>
         </motion.div>
 
+        {/* GEMLA Tooling Prover */}
+        <motion.div
+          whileHover={{ y: -4 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{
+            type: "spring",
+            stiffness: 260,
+            damping: 20,
+          }}
+        >
+          <Link href="/gemla-tooling-prover" className="group block">
+            <div className="relative overflow-hidden rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--card))] shadow-sm transition-shadow hover:shadow-lg">
+              <div className="relative flex flex-col items-start gap-8 p-8 md:flex-row md:items-center md:p-10">
+
+                {/* GEMLA Tooling Prover Logo */}
+                <div className="h-28 w-28 shrink-0 transition-transform group-hover:scale-105">
+                  <Image
+                    src="/logos/GEMLA Tooling Prover.png"
+                    alt="GEMLA Tooling Prover Logo"
+                    width={112}
+                    height={112}
+                  />
+                </div>
+
+                {/* GEMLA Tooling Prover Information */}
+                <div className="flex-1">
+                  <h3 className="mb-2 text-2xl font-semibold text-[rgb(var(--foreground))]">
+                    GEMLA Tooling Prover
+                  </h3>
+
+                  <p className="max-w-2xl text-[rgb(var(--foreground))]/70">
+                    Upload a customer&apos;s 3D part and get the feasibility
+                    review, mold flow analysis and DFM report in one
+                    step, before the tooling quote.
+                  </p>
+
+                  <div className="mt-4 inline-flex items-center gap-2 font-medium text-blue-500">
+                    Explore product
+                    <span className="transition-transform group-hover:translate-x-1">
+                      →
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </Link>
+        </motion.div>
+
       </div>
     </section>
   );
