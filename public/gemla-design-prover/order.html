@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your license - GEMLA Design-Prover</title>
+<!-- One file, no other parts. After a payment: order.html?session_id=...   Approval of an invoice by the owner: order.html#approve=...
+     30-day access: order.html#manage=... from our emails; without anything the page sends this link again -->
+<style>
+body { font: 16px/1.55 system-ui, "Segoe UI", sans-serif; margin: 0; background: #f4f5f7; color: #1c2430; }
+main { max-width: 620px; margin: 48px auto; background: #fff; border: 1px solid #d5dae1; border-radius: 12px; padding: 28px 32px; }
+.name { font-weight: 600; color: #1d4f91; margin: 0 0 6px; } h1 { font-size: 24px; margin: 0 0 14px; line-height: 1.25; }
+.number { display: flex; gap: 10px; align-items: center; background: #eef3f9; border-radius: 8px; padding: 12px 14px; margin: 14px 0; flex-wrap: wrap; } .number code { font: 600 17px/1.4 ui-monospace, Consolas, monospace; flex: 1 1 300px; overflow-wrap: anywhere; }
+table { border-collapse: collapse; margin: 12px 0; } td { padding: 3px 18px 3px 0; vertical-align: top; } td:first-child { color: #566374; }
+input { font: inherit; width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #8a94a3; border-radius: 6px; margin: 4px 0 12px; background: transparent; color: inherit; } label { font-weight: 600; } .row { display: flex; gap: 10px; flex-wrap: wrap; } button.quiet { background: transparent; color: #1d4f91; box-shadow: inset 0 0 0 1px #1d4f91; }
+button { font: inherit; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px; background: #1d4f91; color: #fff; cursor: pointer; } button.small { padding: 5px 12px; font-size: 14px; } button:disabled { opacity: .5; } button:focus-visible { outline: 3px solid #7fa8dd; outline-offset: 2px; }
+.box { padding: 10px 14px; border-radius: 6px; background: #eef2f7; } .good { background: #e7f5ea; } .look { background: #fdf3dc; } li { margin: 4px 0; }
+@media (max-width: 660px) { main { margin: 0; border: 0; border-radius: 0; padding: 24px 18px; } }
+@media (prefers-color-scheme: dark) { body { background: #12161c; color: #e6eaf0; } main { background: #1b2129; border-color: #333c48; } .name { color: #8db8ec; } .number, .box { background: #26303c; } .good { background: #1f3d28; } .look { background: #463a1c; } td:first-child { color: #a3afbf; } button { background: #2f6cb8; } button.quiet { color: #8db8ec; box-shadow: inset 0 0 0 1px #8db8ec; } }
+</style>
+</head>
+<body>
+<main><p class="name">GEMLA Design-Prover</p><div id="page" aria-live="polite"><h1>One moment...</h1></div><noscript><p>Please switch on JavaScript for this page. Your license number also comes by email.</p></noscript></main>
+<script>
+"use strict";
+const SERVER = "https://uywoijnvqoxyxgtmfdaj.supabase.co/functions/v1/license";
+const h = (tag, set, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(set || {})) k === "on" ? e.addEventListener("click", v) : e.setAttribute(k, v); e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e; };
+const show = (...x) => document.getElementById("page").replaceChildren(...x.flat().filter(Boolean)), pcs = n => n === 1 ? "1 computer" : n + " computers";
+const table = rows => h("table", {}, h("tbody", {}, rows.filter(Boolean).map(([a, b]) => h("tr", {}, h("td", {}, a), h("td", {}, String(b))))));
+async function ask(way, body) {
+  let r; try { r = await fetch(SERVER + way, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); } catch { throw new Error("The license server cannot be reached just now. Please load this page again in a few minutes."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The license server answers " + r.status + "."); return j;
+}
+
+async function bought(id, tries = 0) {
+  const o = await ask("/order?session_id=" + encodeURIComponent(id));
+  if (o.state === "waiting") { show(h("h1", {}, "Thank you for your order"), h("p", { class: "box" }, o.words)); if (tries < 20) setTimeout(() => bought(id, tries + 1).catch(fail), 6000); return; }
+  if (o.state !== "done") return show(h("h1", {}, o.state === "returned" ? "This order was refunded" : "Thank you"), h("p", { class: "box" }, o.words || "Its license is not active any more. Questions? Just reply to our email."));
+  const renewal = o.items.every(i => i.kind === "renewal");
+  show(h("h1", {}, renewal ? "Thank you for renewing" : "Thank you. Here is your license"), o.test ? h("p", { class: "box look" }, "Test order. The full number is in the email only.") : null,
+    o.items.map(i => [i.kind === "renewal" ? null : h("div", { class: "number" }, h("code", {}, i.number || "... ends with " + i.end), i.number ? copy(i.number) : null), table([["Plan", i.product], ["For", pcs(i.computers)], [i.term ? "Paid until" : "New versions included until", i.until]])]).flat(),
+    renewal ? h("p", {}, "On each computer, click License in the application and then \"Look for a renewal\".") : h("ol", {}, h("li", {}, "Install GEMLA Design-Prover."), h("li", {}, "Open it and click License at the top."), h("li", {}, "Enter the number and press Activate.")),
+    o.items.some(i => i.term) ? h("p", {}, "Your access renews automatically. The link to cancel is in the email.") : null,
+    o.email ? h("p", { class: "box good" }, "Everything is also on its way to " + o.email + ".") : null);
+}
+function copy(t) { const b = h("button", { class: "small", type: "button", on: async () => { try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; } catch { b.textContent = "Please select and copy"; } } }, "Copy"); return b; }
+
+async function approve(token) {
+  const say = o => [table([["Invoice", o.invoice], ["Customer", o.customer || "-"], o.purchase_order ? ["Purchase order", o.purchase_order] : null, ["Email", o.email || "none"], ...o.items.map(i => [i.product + (i.kind === "renewal" ? ", renewal" : ""), pcs(i.computers)]), ["Payment", o.paid ? "arrived" : "open"]])];
+  const o = await ask("/approve", { token }); if (o.made) return show(h("h1", {}, "The license is made"), say(o));
+  const b = h("button", { type: "button", on: async () => { b.disabled = true; b.textContent = "One moment..."; try { const d = await ask("/approve", { token, yes: true }); show(h("h1", {}, "Approved"), h("p", { class: "box good" }, d.email ? "The license is made, and its number is on its way to " + d.email + "." : "The license is made. This customer has no email address at Stripe, so please send the number yourself."), say(d)); } catch (e) { fail(e); } } }, "Approve and send the license");
+  show(h("h1", {}, "Approve before the payment?"), say(o), h("p", {}, "The customer gets the license now. When the invoice is paid later, nothing further happens. If the invoice is canceled, the license is suspended."), b);
+}
+// 30-day access: look, cancel, continue, change the card
+async function manage(token, act, words) {
+  let o; try { o = await ask("/manage", act ? { token, act } : { token }); } catch (e) { return show(h("h1", {}, "This did not work"), h("p", { class: "box look" }, e.message), lost()); }
+  if (o.go) { location.href = o.go; return; }
+  const press = (t, act, words, quiet) => { const b = h("button", { type: "button", class: quiet ? "quiet" : "", on: () => { document.querySelectorAll("button").forEach(x => x.disabled = true); b.textContent = "One moment..."; manage(token, act, words); } }, t); return b; };
+  show(h("h1", {}, o.over ? "Your 30-day access has ended" : o.renews ? "Your 30-day access" : "Canceled. Your access ends on " + o.until), words ? h("p", { class: "box good", role: "status" }, words) : null,
+    o.late ? h("p", { class: "box look" }, "The last payment did not go through. Please change your card; Stripe then tries again.") : null,
+    table([["For", pcs(o.computers)], o.number_end ? ["License number", "... ends with " + o.number_end] : null, ["Paid until", o.until], o.next ? ["Next payment", o.next.amount + " on " + o.next.day] : ["Next payment", "none"]]),
+    o.over ? h("p", {}, "Nothing more will be charged. Your projects stay on your computer.") : o.renews ? h("p", {}, "It renews automatically " + o.next.every + ". If you cancel now, you can use everything until " + o.until + ", and nothing more is charged.") : h("p", {}, "Nothing more will be charged. Your projects stay on your computer."),
+    o.over ? null : h("div", { class: "row" }, o.renews ? press("Cancel renewal", "cancel", "Canceled. We have sent you a confirmation by email.", true) : press("Continue after all", "continue", "Your access renews again."), press("Change card", "card", "", true)));
+}
+function lost() {
+  const i = h("input", { type: "email", id: "email", autocomplete: "email", required: "" }), said = h("p", { role: "status" }), b = h("button", {}, "Send me the link");
+  const f = h("form", {}, h("label", { for: "email" }, "Email address of your order"), i, b, said);
+  f.addEventListener("submit", async e => { e.preventDefault(); b.disabled = true; said.textContent = "One moment..."; try { said.textContent = (await ask("/link", { email: i.value.trim() })).words; } catch (x) { said.textContent = x.message; b.disabled = false; } });
+  return h("section", {}, h("h1", { style: "font-size:19px;margin-top:26px" }, "Manage or cancel 30-day access"), h("p", {}, "The link is in every email about your access. We can send it again:"), f);
+}
+const fail = e => show(h("h1", {}, "This did not work"), h("p", { class: "box look" }, e.message));
+
+const id = new URLSearchParams(location.search).get("session_id"), token = (location.hash.match(/^#approve=(.+)$/) || [])[1], mine = (location.hash.match(/^#manage=(.+)$/) || [])[1];
+(token ? approve(token) : mine ? manage(mine) : id ? bought(id) : Promise.resolve(show(h("h1", {}, "Your license"), h("p", {}, "This page opens after a payment. Your license number is in the email that you received after your order."), lost()))).catch(fail);
+addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>

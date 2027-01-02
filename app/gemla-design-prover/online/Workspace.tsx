@@ -8,21 +8,23 @@ import {
   FolderOpen,
   Layers,
 } from "lucide-react";
-import { PILOT_LINK } from "../contact";
-import page from "../DesignProver.module.css";
 import styles from "./Online.module.css";
 
-/* PLACEHOLDER. The application takes the place of this component.
-   It gets `onHelp(taskId)`, which opens the user guide beside it at that task; ids are in ../guide.ts.
-   Sign-in and checkout come before it: show them here until the visitor may work, then the application. */
+/* The application. It is one file, made from the product repository (online/build.py):
+   public/gemla-design-prover/online-app.html. To update it, replace that file.
+   It takes theme and font from this page, sets the height of its frame, and keeps the open
+   project in the address as #project=... Checkout returns to this page. */
+const APP = "/gemla-design-prover/online-app.html";
 
+/* `onHelp(taskId)` opens the user guide at that task; ids are in ../guide.ts.
+   A step with `soon` is not in the application yet; remove the word when it is. */
 const STEPS = [
   { Icon: FolderOpen, name: "Project files", help: "prepare-files" },
   { Icon: FlaskConical, name: "Resin and gate", help: "run-part-check" },
   { Icon: Box, name: "Molded part", help: "read-result" },
-  { Icon: Layers, name: "Mold design", help: "check-mold" },
-  { Icon: Factory, name: "Molding cell", help: "check-cell" },
-  { Icon: Award, name: "Certificate", help: "release-design" },
+  { Icon: Layers, name: "Mold design", help: "check-mold", soon: true },
+  { Icon: Factory, name: "Molding cell", help: "check-cell", soon: true },
+  { Icon: Award, name: "Certificate", help: "release-design", soon: true },
   { Icon: FileDown, name: "Report download", help: "download-report" },
 ];
 
@@ -31,11 +33,18 @@ export default function Workspace({ onHelp }: { onHelp: (task: string) => void }
     <div className={styles.frame}>
       <nav className={styles.steps} aria-label="Steps of a project, with help">
         <ol>
-          {STEPS.map(({ Icon, name, help }) => (
+          {STEPS.map(({ Icon, name, help, soon }) => (
             <li key={name}>
-              <button type="button" onClick={() => onHelp(help)} aria-label={`${name}: show the steps in the guide`}>
+              <button
+                type="button"
+                onClick={() => onHelp(help)}
+                aria-label={`${name}${soon ? ", coming soon" : ""}: show the steps in the guide`}
+              >
                 <Icon size={20} aria-hidden="true" className={styles.stepIcon} />
-                {name}
+                <span>
+                  {name}
+                  {soon && <small className={styles.soon}>Coming soon</small>}
+                </span>
                 <CircleHelp size={18} aria-hidden="true" className={styles.stepHelp} />
               </button>
             </li>
@@ -43,22 +52,7 @@ export default function Workspace({ onHelp }: { onHelp: (task: string) => void }
         </ol>
       </nav>
 
-      <div className={styles.stage}>
-        <p className={page.tag}>Coming soon</p>
-        <h2 className={page.heading}>The application opens here</h2>
-        <p>
-          You will sign in, upload a 3D CAD model and follow the steps of your project.
-          Until then, choose a step in the list to see how it works.
-        </p>
-        <div className={styles.stageActions}>
-          <button type="button" className={`${page.button} ${page.quiet}`} onClick={() => onHelp("how-it-works")}>
-            How it works
-          </button>
-          <a href={PILOT_LINK} className={`${page.button} ${page.quiet}`}>
-            Discuss a pilot
-          </a>
-        </div>
-      </div>
+      <iframe src={APP} title="GEMLA Design-Prover" className={styles.application} />
     </div>
   );
 }
