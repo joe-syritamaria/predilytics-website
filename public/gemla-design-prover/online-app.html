@@ -342,7 +342,7 @@ async function project(id) {
   show(h("p", {}, h("a", { class: "back", href: "#" }, "\u2190 Your parts")), head, h("div", { class: "two" }, h("div", { class: "card" }, pic), h("div", { class: "card" }, side))); pic.append(say("One moment..."));
   for (;;) {
     const p = await ask("look", { id }); if (me !== turn) return; title.textContent = p.name; who(p.email);
-    if (p.model && !scene) { try { scene = await model(pic, p.model); } catch (e) { pic.replaceChildren(say(e.message, "bad")); scene = {}; } if (me !== turn) return; }
+    if (p.model && !scene) { try { scene = await model(pic, p.model, p.info.loose); } catch (e) { pic.replaceChildren(say(e.message, "bad")); scene = {}; } if (me !== turn) return; }
     if (!p.model && p.state !== "failed") pic.replaceChildren(say(p.state === "new" ? "The file did not arrive. Please add the part again." : "We are reading your CAD model. This takes a few seconds."));
     if (p.state === "failed") pic.replaceChildren(say(p.words || "This model cannot be used.", "bad"));
     const now = JSON.stringify([p.state, p.open, p.words, p.result]); if (now !== drawn) { drawn = now; side.replaceChildren(...panel(p, () => project(id))); }
@@ -353,7 +353,10 @@ async function project(id) {
 }
 function panel(p, again) {
   const l = [], f = p.info && p.info.features, n = (k, one, many) => f[k] ? f[k] + " " + (f[k] === 1 ? one : many) : null;
-  if (p.info) l.push(h("h2", {}, "Your part"), h("p", { class: "sub" }, p.info.size.map(x => x.toFixed(1)).join(" x ") + " mm; " + [n("wall", "wall", "walls"), n("rib", "rib", "ribs"), n("boss", "boss", "bosses"), n("hole", "opening", "openings")].filter(Boolean).join(", ")));
+  const more = h("p", {}, h("a", { class: "back", href: "#" }, "Add another file"));
+  if (p.state === "failed") return [h("h2", {}, "Your part"), h("p", {}, "Please export the part from your CAD program and add it as a new file."), more];
+  if (p.info) l.push(h("h2", {}, "Your part"), h("p", { class: "sub" }, [p.info.size.map(x => x.toFixed(1)).join(" \u00d7 ") + " mm", [n("wall", "wall", "walls"), n("rib", "rib", "ribs"), n("boss", "boss", "bosses"), n("hole", "opening", "openings")].filter(Boolean).join(", ")].filter(Boolean).join("; ")));
+  if (p.info && p.info.note) return [...l, say(p.info.note), more];
   if (p.state === "checking") return [...l, h("p", { role: "status" }, "Checking and simulating your part. This usually takes one to two minutes. You can close this page and come back."), h("div", { class: "bar" }, h("i"))];
   if (p.words && p.state === "ready") l.push(say(p.words, "bad"));
   if (p.state === "checked") {
@@ -370,9 +373,9 @@ function panel(p, again) {
   }
   return l;
 }
-async function model(box, url) {
+async function model(box, url, loose) {
   const r = await fetch(url); if (!r.ok) throw new Error("The 3D model cannot be loaded (" + r.status + ")."); const b = await r.arrayBuffer(), k = h("canvas", { tabindex: "0", "aria-label": "Your part in 3D. Arrow keys turn it, plus and minus zoom." });
-  box.replaceChildren(h("div", { class: "pic" }, k)); const s = new Scene(k, b); s.parts.forEach(p => { p.colour = [.62, .70, .80]; });
+  box.replaceChildren(h("div", { class: "pic" }, k)); const s = new Scene(k, b); s.parts.forEach(p => { p.colour = [.62, .70, .80]; }); if (loose) s.edges = false; // the edges of thousands of small faces would cover the part
   const H = Math.PI / 2, to = (y, p) => () => s.fit(true, null, { yaw: y, pitch: p }), v = (t, f) => h("button", { type: "button", class: "quiet small", onclick: f }, t), range = h("input", { type: "range", min: 0, max: 1000, value: 500, "aria-label": "place of the section", disabled: true }), axis = h("select", { "aria-label": "section" }, ["No section", "Section X", "Section Y", "Section Z"].map((t, i) => h("option", { value: i }, t)));
   const cut = () => { const a = Number(axis.value) - 1; range.disabled = a < 0; s.cut = a < 0 ? null : { axis: a, at: range.value / 1000, flip: s.axes().a[a] < 0 }; s.touch(); }; axis.addEventListener("change", cut); range.addEventListener("input", cut);
   box.append(h("div", { class: "tools" }, v("3D", to(-.9, .5)), v("Front", to(-H, 0)), v("Right", to(0, 0)), v("Top", to(-H, H)), v("Bottom", to(-H, -H)), axis, range)); s.fit(false); s.touch(); return s;
