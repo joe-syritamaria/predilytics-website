@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GEMLA Tooling Prover online</title>
+<!-- Copy of public/gemla-design-prover/online-app.html (made by online/build.py in the product repository) with the name, texts and price of GEMLA Tooling Prover.
+     Differences: PRODUCT, PRICE, the texts for customer parts, and the payment button, which waits until the server answers with this product. -->
+<style>
+:root { --ink: #0f172a; --sub: #475569; --line: #cbd5e1; --bg: #f8fafc; --card: #fff; --accent: #155dfc; --mark: #1447e6; --soft: #eaf0fd; --good: #1d6b35; --bad: #b91c1c; --warn: #a84a07; color-scheme: light; }
+:root[data-theme=dark] { --ink: #e8edf5; --sub: #a3b1c6; --line: #334155; --bg: #0f172a; --card: #1e293b; --mark: #6ea0ff; --soft: #2a3850; --good: #7fd197; --bad: #ff9a9a; --warn: #ffb454; color-scheme: dark; }
+* { box-sizing: border-box; } body { font: 16px/1.5 Inter, system-ui, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+header { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; } header .name { font-weight: 600; color: var(--mark); text-decoration: none; } header .room { flex: 1; } header .sub { overflow-wrap: anywhere; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px; } h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; } h2 { font-size: 18px; margin: 0 0 10px; } .sub { color: var(--sub); font-size: 14px; } p { margin: 0 0 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin: 0 0 18px; } .narrow { max-width: 480px; margin: 32px auto; }
+button, .button { font: inherit; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; } button.quiet { background: transparent; color: var(--mark); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; } button.small { padding: 4px 10px; font-size: 14px; } button:disabled { opacity: .5; cursor: default; } main:focus { outline: none; } :focus-visible { outline: 3px solid #7fa8dd; outline-offset: 2px; }
+label { font-weight: 600; display: block; margin: 0 0 4px; } label.check { font-weight: 400; display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; } label.check input { margin-top: 5px; } input[type=email], input[type=text], select { font: inherit; width: 100%; padding: 9px; border: 1px solid #8a94a3; border-radius: 6px; background: var(--card); color: inherit; margin: 0 0 12px; }
+.drop { border: 2px dashed #9fb0c5; border-radius: 10px; padding: 26px; text-align: center; background: var(--soft); } .drop.over { border-color: var(--accent); } .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.say { padding: 10px 14px; border-radius: 6px; background: var(--soft); } .say.bad { background: #fbeae8; color: var(--bad); } .say.good { background: #e7f5ea; color: var(--good); }
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; } @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } main { padding: 16px; } header { padding: 12px 16px; } }
+.pic { position: relative; height: 480px; background: #fff; border-radius: 8px; overflow: hidden; } @media (max-width: 860px) { .pic { height: 320px; } } .pic canvas { width: 100%; height: 100%; display: block; touch-action: none; } .tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; } .tools select { width: auto; margin: 0; padding: 5px; } .tools input { flex: 1 1 120px; }
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 14px; } .nums div { background: var(--soft); border-radius: 8px; padding: 10px; text-align: center; } .nums b { display: block; font-size: 26px; line-height: 1.1; } .nums .bad b { color: var(--bad); } .nums .good b { color: var(--good); } .nums .warn b { color: var(--warn); } .nums span { font-size: 13px; color: var(--sub); }
+ul.lock { list-style: none; margin: 0 0 14px; padding: 0; } ul.lock li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); } ul.lock li::before { content: ""; flex: none; width: 10px; height: 9px; margin: 9px 2px 0; background: var(--sub); border-radius: 2px; box-shadow: 0 -5px 0 -2px var(--card), 0 -6px 0 -1px var(--sub); } ul.lock.open li::before { background: var(--good); box-shadow: none; border-radius: 50%; }
+a.item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; align-items: center; } a.item b { overflow-wrap: anywhere; flex: 1; } a.item:hover b { color: var(--mark); } a.back { color: var(--mark); text-decoration: none; font-weight: 500; } a.back:hover { text-decoration: underline; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 10px 0; } .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+[data-theme=dark] .say.bad { background: #43211e; } [data-theme=dark] .say.good { background: #1f3d28; } [data-theme=dark] .pic { background: #e9edf2; }
+/* inside the website: its frame is the card, so the cards here take the color of the page around it */
+.inside body { background: var(--card); } .inside .card { background: var(--bg); } .inside header { border: 0; padding: 14px 24px 0; } .inside header .name, .inside header:not(:has(button:not([hidden]))) { display: none; } .inside main { max-width: none; } .inside h1 { font-size: 24px; } .inside .narrow { margin: 24px auto; } .inside ul.lock li::before { box-shadow: 0 -5px 0 -2px var(--bg), 0 -6px 0 -1px var(--sub); } .inside ul.lock.open li::before { box-shadow: none; }
+</style>
+</head>
+<body>
+<header><a class="name" href="#">GEMLA Tooling Prover online</a><span class="room"></span><span class="sub" id="who"></span><button class="quiet small" id="out" hidden>Sign out</button></header>
+<main id="main" tabindex="-1" aria-live="polite"></main>
+<noscript><main><p>Please switch on JavaScript for this page.</p></main></noscript>
+<script>
+"use strict";
+// This page also works inside a page of the website (a frame of the same address). Then it takes theme and font from there, its height follows its content, and the address of the project stands in the address line.
+const inside = (() => { if (window === parent) return null; try { return parent.location.origin === location.origin ? parent : null; } catch { return null; } })(), foreign = window !== parent && !inside, root = document.documentElement;
+if (inside) {
+  root.classList.add("inside"); const theme = () => { root.dataset.theme = inside.document.documentElement.classList.contains("light") ? "light" : "dark"; }; theme(); new MutationObserver(theme).observe(inside.document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  try { let t = ""; for (const s of inside.document.styleSheets) for (const r of s.cssRules) if (r.constructor.name === "CSSFontFaceRule" && /inter/i.test(r.style.getPropertyValue("font-family")) && !/fallback/i.test(r.style.getPropertyValue("font-family"))) t += r.cssText.replace(/font-family:[^;]+;/, "font-family: Inter;").replace(/url\("?([^")]+)"?\)/g, (_, u) => `url("${new URL(u, s.href || inside.location.href)}")`); const e = document.createElement("style"); e.textContent = t; document.head.append(e); } catch { /* the font of the system */ }
+  if (!location.hash && inside.location.hash.startsWith("#project=")) history.replaceState(null, "", inside.location.hash);
+  addEventListener("DOMContentLoaded", () => new ResizeObserver(() => { if (frameElement) frameElement.style.height = Math.max(560, Math.ceil(document.body.getBoundingClientRect().height)) + "px"; }).observe(document.body));
+} else { const m = matchMedia("(prefers-color-scheme: dark)"), theme = () => { root.dataset.theme = m.matches ? "dark" : "light"; }; theme(); m.addEventListener("change", theme); }
+</script>
+<script>
+/* GEMLA-DP, stage DP8, parts F1 and F2: the 3D view. Registrations: GEMLA_DP_DP8F1_Registration.md, GEMLA_DP_DP8F2_Registration.md.
+   First half: drawing, with WebGL 2 and nothing else. Second half: the page around it; it uses the small helpers of front.html. The view shows; it decides nothing. */
+"use strict";
+
+// ---------------------------------------------------------------- drawing
+const V3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len: a => Math.hypot(a[0], a[1], a[2]), cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+};
+
+/** the file that cadview has written: header and numbers */
+function readViewFile(buffer) {
+  const b = new Uint8Array(buffer), magic = String.fromCharCode(...b.subarray(0, 8));
+  if (magic !== "GEMLAV1\n") throw new Error("This is no file for the 3D view.");
+  const n = new DataView(buffer).getUint32(8, true), head = JSON.parse(new TextDecoder().decode(b.subarray(12, 12 + n)));
+  if (head.format !== "gemla-dp8-view-1") throw new Error("The file for the 3D view has another format.");
+  return { head, base: 12 + n };
+}
+
+class Scene {
+  constructor(canvas, buffer) {
+    const { head, base } = readViewFile(buffer), gl = canvas.getContext("webgl2", { antialias: true, stencil: true, alpha: false, preserveDrawingBuffer: false });
+    if (!gl) throw new Error("This computer does not offer WebGL 2, which the 3D view needs. A current graphics driver usually brings it.");
+    this.canvas = canvas; this.gl = gl; this.head = head; this.buffer = buffer; this.base = base; this.look = null; this.edges = true; this.cut = null; this.chosen = new Map(); this.around = new Map(); this.marks = []; this.listeners = [];
+    this.yaw = -0.9; this.pitch = 0.5; this.target = [0, 0, 0]; this.zoom = 100; this.lost = false;
+    this.again = () => this.build(buffer, base); this.again();
+    this.fit(false);
+    new ResizeObserver(() => this.touch()).observe(canvas);
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); this.lost = true; });
+    canvas.addEventListener("webglcontextrestored", () => { this.lost = false; this.again(); this.touch(); });
+    this.hands();
+  }
+
+  build(buffer, base) {
+    const gl = this.gl, make = (v, f, more = []) => {
+      const p = gl.createProgram();
+      for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(k); gl.shaderSource(x, "#version 300 es\nprecision highp float;\n" + s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
+      gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "n"); more.forEach((x, i) => gl.bindAttribLocation(p, 2 + i, x)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+      return { p, u };
+    };
+    const vertex = "in vec3 p; in vec3 n; uniform mat4 C, M; uniform float lift; out vec3 w, m; void main() { vec4 q = M * vec4(p, 1.); w = q.xyz; m = mat3(M) * n; gl_Position = C * q; gl_Position.z -= lift; }";
+    const away = "uniform vec4 cut; in vec3 w, m; out vec4 o; void main() { if (dot(cut.xyz, w) > cut.w) discard; ";
+    this.solid = make(vertex, "uniform vec4 colour; uniform vec3 a, b, c; " + away + "vec3 q = normalize(m); if (!gl_FrontFacing) q = -q; float l = .40 + .46 * max(dot(q, normalize(a + .55 * b - .35 * c)), 0.) + .16 * max(dot(q, normalize(a - .4 * b + .8 * c)), 0.); o = vec4(colour.rgb * l, colour.a); }");
+    this.flat = make(vertex, "uniform vec4 colour; " + away + "o = colour; }");
+    this.face = make(vertex, "uniform vec4 colour; in vec3 w, m; out vec4 o; void main() { float s = step(.72, fract((gl_FragCoord.x + gl_FragCoord.y) / 9.)); o = vec4(colour.rgb * (1. - .22 * s), 1.); }");
+    // a measured part: thickness, draft, undercut and feature of every place become its color; what is not chosen stands back
+    this.paint = this.head.part ? make("in vec3 p; in vec3 n; in float t, d, u, f; uniform mat4 C, M; out vec3 w, m; out float T, D, U; flat out float R, F; void main() { vec4 q = M * vec4(p, 1.); w = q.xyz; m = mat3(M) * n; T = t; D = d; U = min(u, 1.); R = u; F = f; gl_Position = C * q; }",
+      "uniform vec4 cut; uniform vec3 a, b, c; uniform int mode; uniform float wall, vary, need; uniform float ends[5]; uniform vec3 hues[6]; uniform float one; uniform float many[16]; uniform int count; in vec3 w, m; in float T, D, U; flat in float R, F; out vec4 o;\n" +
+      "vec3 thick(float x) { float e = x / wall - 1.; vec3 g = vec3(.80, .82, .84); if (abs(e) <= vary) return g; float k = clamp((abs(e) - vary) / .55, 0., 1.); vec3 h = e < 0. ? mix(vec3(.62, .77, .95), vec3(.08, .30, .66), k) : mix(vec3(.97, .74, .55), vec3(.70, .16, .08), k); return mix(g, h, smoothstep(0., .14, abs(e) - vary)); }\n" +
+      "vec3 draft() { if (U > .5) return hues[5]; if (abs(D) < need - .005) return hues[4]; return D > 0. ? hues[2] : hues[3]; }\n" +
+      "vec3 kind() { if (F < .5) return hues[5]; int k = 0; for (int i = 0; i < 5; i++) if (F > ends[i] + .5) k = i + 1; return hues[k == 0 ? 0 : k == 1 ? 1 : k == 2 ? 2 : k == 3 ? 4 : 3]; }\n" +
+      "void main() { if (dot(cut.xyz, w) > cut.w) discard; vec3 q = normalize(m); if (!gl_FrontFacing) q = -q; float l = .52 + .38 * max(dot(q, normalize(a + .55 * b - .35 * c)), 0.) + .14 * max(dot(q, normalize(a - .4 * b + .8 * c)), 0.); vec3 h = mode == 1 ? thick(T) : mode == 2 ? draft() : mode == 3 ? kind() : vec3(.66, .70, .76);\n" +
+      "bool in1 = one < .5 && count == 0; if (one > .5 && abs(F - one) < .5) in1 = true; for (int i = 0; i < count; i++) if (abs(R - many[i]) < .5) in1 = true; if (!in1) h = mix(h, vec3(.93, .94, .95), .86); o = vec4(h * l, 1.); }", ["t", "d", "u", "f"]) : null;
+    // the numbers of the file go to the graphics memory as they are
+    const all = new Uint8Array(buffer, base), at = (o, n, T) => new T(buffer, base + o, n);
+    this.numbers = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.numbers); gl.bufferData(gl.ARRAY_BUFFER, all, gl.STATIC_DRAW);
+    this.meshes = this.head.meshes.map(m => {
+      const v = gl.createVertexArray(), i = gl.createBuffer(), e = gl.createVertexArray();
+      gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, this.numbers); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, m.points[0]); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, m.normals[0]);
+      if (m.thickness) [m.thickness, m.draft, m.under, m.feature].forEach((x, i) => { gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 1, gl.FLOAT, false, 0, x[0]); });
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, at(...m.triangles, Uint32Array), gl.STATIC_DRAW);
+      gl.bindVertexArray(e); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, m.edges[0]);
+      return { v, e, n: m.triangles[1], k: m.edges[1] / 3 };
+    });
+    const old = this.parts; // after a lost context the state of the components stays
+    this.parts = this.head.parts.map((p, i) => {
+      const t = p.place, m = this.head.meshes[p.mesh], M = new Float32Array([t[0], t[4], t[8], 0, t[1], t[5], t[9], 0, t[2], t[6], t[10], 0, t[3], t[7], t[11], 1]), lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+      if (m.triangles[1]) for (let k = 0; k < 8; k++) { const q = [k & 1 ? m.hi[0] : m.lo[0], k & 2 ? m.hi[1] : m.lo[1], k & 4 ? m.hi[2] : m.lo[2]]; for (let r = 0; r < 3; r++) { const x = t[4 * r] * q[0] + t[4 * r + 1] * q[1] + t[4 * r + 2] * q[2] + t[4 * r + 3]; lo[r] = Math.min(lo[r], x); hi[r] = Math.max(hi[r], x); } }
+      return { name: p.name || "component " + (i + 1), above: p.above, mesh: p.mesh, M, lo, hi, drawn: m.triangles[1] > 0, visible: old ? old[i].visible : true, colour: old ? old[i].colour : [.66, .70, .76] };
+    });
+    // a tube of length 1 along z, for marks; a square for closed cuts
+    const tube = [], N = 28; for (let i = 0; i < N; i++) { const p = k => [Math.cos(2 * Math.PI * k / N), Math.sin(2 * Math.PI * k / N)], a = p(i), b = p(i + 1); tube.push(...a, 0, ...a, 0, ...b, 0, ...b, 0, ...b, 1, ...b, 0, ...a, 0, ...a, 0, ...b, 1, ...b, 0, ...a, 1, ...a, 0, 0, 0, 1, 0, 0, 1, ...a, 1, 0, 0, 1, ...b, 1, 0, 0, 1, 0, 0, 0, 0, 0, -1, ...b, 0, 0, 0, -1, ...a, 0, 0, 0, -1); }
+    const own = l => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(l), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); return { v, n: l.length / 6 }; };
+    this.tube = own(tube); this.square = own([-1, -1, 0, 0, 0, 1, 1, -1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, -1, -1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, -1, 1, 0, 0, 0, 1]);
+    // one pixel, to ask which component is there
+    this.pixel = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.pixel);
+    const c = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, 1, 1); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
+    const d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, 1, 1); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const box = this.boxOf(this.parts.filter(p => p.drawn)); this.lo = box[0]; this.hi = box[1]; this.middle = V3.mul(V3.add(...box), .5); this.radius = Math.max(V3.len(V3.sub(box[1], box[0])) / 2, 1e-3);
+  }
+
+  boxOf(l) { const lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30]; for (const p of l) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.lo[k]); hi[k] = Math.max(hi[k], p.hi[k]); } return l.length ? [lo, hi] : [[0, 0, 0], [1, 1, 1]]; }
+
+  /** directions of the picture: towards the person, to the right, up */
+  axes() { const c = Math.cos(this.pitch), s = Math.sin(this.pitch), x = Math.cos(this.yaw), y = Math.sin(this.yaw); return { a: [c * x, c * y, s], c: [-y, x, 0], b: [-s * x, -s * y, c] }; }
+
+  camera(W, H) {
+    const { a, b, c } = this.axes(), T = this.target, h = this.zoom, w = h * W / H, r = V3.len(V3.sub(T, this.middle)) + this.radius * 1.05;
+    this.half = [w, h]; this.deep = r;
+    return new Float32Array([c[0] / w, b[0] / h, -a[0] / r, 0, c[1] / w, b[1] / h, -a[1] / r, 0, c[2] / w, b[2] / h, -a[2] / r, 0, -V3.dot(c, T) / w, -V3.dot(b, T) / h, V3.dot(a, T) / r, 1]);
+  }
+
+  /** the plane of the section: everything beyond it is cut away */
+  plane() { if (!this.cut) return [0, 0, 0, 1]; const { axis, at, flip } = this.cut, n = [0, 0, 0], s = flip ? -1 : 1, x = this.lo[axis] + at * (this.hi[axis] - this.lo[axis]); n[axis] = s; return [...n, s * x]; }
+
+  touch() { if (!this.asked) { this.asked = true; requestAnimationFrame(() => { this.asked = false; this.draw(); }); } }
+
+  get focus() { return !this.look && this.chosen.size + this.around.size + this.marks.length > 0; }
+  isGhost(i) { return this.focus && !this.chosen.has(i); }
+
+  /** all components of one pass. ghost: those that stand back while others are chosen */
+  pass(P, ghost, each) { this.parts.forEach((p, i) => { if (p.visible && p.drawn && this.isGhost(i) === ghost) { const m = this.meshes[p.mesh]; this.gl.uniformMatrix4fv(P.u.M, false, p.M); each(p, m, i); } }); }
+
+  draw() {
+    const gl = this.gl, k = this.canvas, d = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(1, Math.round(k.clientWidth * d)), H = Math.max(1, Math.round(k.clientHeight * d)); if (this.lost || !k.clientWidth) return;
+    if (k.width !== W || k.height !== H) { k.width = W; k.height = H; }
+    const t0 = performance.now(), C = this.C = this.camera(W, H), cut = this.plane(), { a, b, c } = this.axes();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.SCISSOR_TEST); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.clearColor(.955, .963, .972, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
+    const start = P => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.C, false, C); if (P.u.cut) gl.uniform4fv(P.u.cut, cut); if (P.u.a) { gl.uniform3fv(P.u.a, a); gl.uniform3fv(P.u.b, b); gl.uniform3fv(P.u.c, c); } if (P.u.lift) gl.uniform1f(P.u.lift, 0); };
+    const faces = m => { gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); }, lines = m => { gl.bindVertexArray(m.e); gl.drawArrays(gl.LINES, 0, m.k); };
+    const colour = i => this.chosen.get(i) || this.parts[i].colour;
+    if (this.paint && this.look) {
+      const P = this.paint, u = P.u, k = this.look, q = this.head.part; start(P); gl.uniform1i(u.mode, k.mode); gl.uniform1f(u.wall, q.usual || 1); gl.uniform1f(u.vary, k.vary); gl.uniform1f(u.need, k.need); gl.uniform1fv(u["ends[0]"], k.ends); gl.uniform3fv(u["hues[0]"], k.hues.flat()); gl.uniform1f(u.one, k.one || 0); const l = (k.many || []).slice(0, 16); gl.uniform1i(u.count, l.length); if (l.length) gl.uniform1fv(u["many[0]"], l);
+      this.pass(P, false, (p, m) => faces(m));
+    } else { start(this.solid); this.pass(this.solid, false, (p, m, i) => { gl.uniform4f(this.solid.u.colour, ...colour(i), 1); faces(m); }); }
+    if (this.cut) this.caps(cut, start, faces, colour);
+    if (this.edges) { start(this.flat); gl.uniform1f(this.flat.u.lift, .0006); gl.uniform4f(this.flat.u.colour, .13, .16, .2, 1); this.pass(this.flat, false, (p, m) => lines(m)); }
+    if (this.focus) {
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
+      start(this.solid); this.pass(this.solid, true, (p, m, i) => { const q = this.around.get(i); gl.uniform4f(this.solid.u.colour, ...(q || p.colour), q ? .26 : .07); faces(m); }); gl.disable(gl.CULL_FACE);
+      if (this.edges) { start(this.flat); gl.uniform4f(this.flat.u.colour, .2, .25, .32, .16); this.pass(this.flat, true, (p, m, i) => { gl.uniform4f(this.flat.u.colour, .2, .25, .32, this.around.has(i) ? .5 : .16); lines(m); }); }
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    if (this.marks.length) {
+      gl.clear(gl.DEPTH_BUFFER_BIT); start(this.solid); gl.uniform4f(this.solid.u.cut, 0, 0, 0, 1); gl.bindVertexArray(this.tube.v);
+      for (const m of this.marks) { gl.uniform4f(this.solid.u.colour, ...m.colour, 1); gl.uniformMatrix4fv(this.solid.u.M, false, this.tubeAt(m)); gl.drawArrays(gl.TRIANGLES, 0, this.tube.n); }
+    }
+    gl.bindVertexArray(null); this.listeners.forEach(f => f()); this.ms = performance.now() - t0;
+  }
+
+  tubeAt(m) {
+    const v = V3.sub(m.to, m.from), l = V3.len(v) || 1, z = V3.mul(v, 1 / l), x0 = Math.abs(z[2]) < .9 ? [0, 0, 1] : [1, 0, 0], x1 = V3.cross(x0, z), x = V3.mul(x1, 1 / V3.len(x1)), y = V3.cross(z, x), r = Math.max(m.d / 2, this.zoom * .004);
+    return new Float32Array([...V3.mul(x, r), 0, ...V3.mul(y, r), 0, ...v, 0, ...m.from, 1]);
+  }
+
+  /** closed cut faces: for every component that the plane meets, where the view passes more backs than fronts, the plane lies inside the component */
+  caps(cut, start, faces, colour) {
+    const gl = this.gl, { axis } = this.cut, n = cut.slice(0, 3), x = cut[3] * n[axis], u = (axis + 1) % 3, w = (axis + 2) % 3;
+    gl.enable(gl.STENCIL_TEST);
+    this.parts.forEach((p, i) => {
+      if (!p.visible || !p.drawn || this.isGhost(i) || p.lo[axis] > x || p.hi[axis] < x || !this.head.meshes[p.mesh].solid) return;
+      start(this.flat); gl.uniformMatrix4fv(this.flat.u.M, false, p.M); gl.colorMask(false, false, false, false); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+      gl.stencilFunc(gl.ALWAYS, 0, 255); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.DECR_WRAP); faces(this.meshes[p.mesh]);
+      gl.colorMask(true, true, true, true); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO);
+      start(this.face); const M = new Float32Array(16), c = colour(i), s = .02 * this.radius;
+      M[u] = (p.hi[u] - p.lo[u]) / 2 + s; M[4 + w] = (p.hi[w] - p.lo[w]) / 2 + s; M[8 + axis] = 1; M[12 + axis] = x; M[12 + u] = (p.hi[u] + p.lo[u]) / 2; M[12 + w] = (p.hi[w] + p.lo[w]) / 2; M[15] = 1;
+      gl.uniformMatrix4fv(this.face.u.M, false, M); gl.uniform1f(this.face.u.lift, .0002); gl.uniform4f(this.face.u.colour, c[0] * .86 + .08, c[1] * .86 + .08, c[2] * .86 + .08, 1); gl.bindVertexArray(this.square.v); gl.drawArrays(gl.TRIANGLES, 0, 6);
+    });
+    gl.disable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+  }
+
+  /** the component at a place of the picture, in points of the page; -1: none. Hidden and cut-away ones are not found; those that stand back only where nothing else is */
+  pick(x, y) {
+    const gl = this.gl, k = this.canvas, d = k.width / k.clientWidth, W = k.width, H = k.height, P = this.flat, C = this.camera(W, H); let found = -1;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.pixel); gl.viewport(-Math.floor(x * d), -(H - 1 - Math.floor(y * d)), W, H); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.colorMask(true, true, true, true); gl.disable(gl.STENCIL_TEST);
+    gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.C, false, C); gl.uniform4fv(P.u.cut, this.plane()); gl.uniform1f(P.u.lift, 0);
+    for (const ghost of [false, true]) {
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      this.pass(P, ghost, (p, m, i) => { const n = i + 1; gl.uniform4f(P.u.colour, (n & 255) / 255, (n >> 8 & 255) / 255, (n >> 16 & 255) / 255, 1); gl.bindVertexArray(m.v); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); });
+      const q = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); if (q[3]) { found = q[0] + 256 * q[1] + 65536 * q[2] - 1; break; }
+      if (!this.focus) break;
+    }
+    gl.bindVertexArray(null); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.touch(); return found;
+  }
+
+  /** of a measured part: the place under a point of the picture, with everything that was measured there */
+  placeAt(x, y) {
+    const k = this.canvas, { a, b, c } = this.axes(), w = k.clientWidth, H = k.clientHeight, u = (2 * x / w - 1) * this.zoom * w / H, v = (1 - 2 * y / H) * this.zoom, o = V3.add(V3.add(this.target, V3.mul(c, u)), V3.add(V3.mul(b, v), V3.mul(a, this.deep * 2))), d = V3.mul(a, -1), cut = this.plane();
+    const m = this.head.meshes[0], P = this.values(m.points), I = this.values(m.triangles, Uint32Array); let best = 1e30, hit = null;
+    for (let t = 0; t < I.length; t += 3) {
+      const i = 3 * I[t], j = 3 * I[t + 1], l = 3 * I[t + 2], ax = P[i], ay = P[i + 1], az = P[i + 2], e1x = P[j] - ax, e1y = P[j + 1] - ay, e1z = P[j + 2] - az, e2x = P[l] - ax, e2y = P[l + 1] - ay, e2z = P[l + 2] - az;
+      const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, D = e1x * px + e1y * py + e1z * pz; if (Math.abs(D) < 1e-14) continue;
+      const sx = o[0] - ax, sy = o[1] - ay, sz = o[2] - az, g = (sx * px + sy * py + sz * pz) / D; if (g < 0 || g > 1) continue;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, r = (d[0] * qx + d[1] * qy + d[2] * qz) / D; if (r < 0 || g + r > 1) continue;
+      const s = (e2x * qx + e2y * qy + e2z * qz) / D; if (s <= 0 || s >= best) continue; const p = V3.add(o, V3.mul(d, s)); if (V3.dot(cut, p) > cut[3]) continue; best = s; hit = { t, g, r, p };
+    }
+    if (!hit) return null;
+    const i = I[hit.t], j = I[hit.t + 1], l = I[hit.t + 2], mix = n => { const q = this.values(m[n]); return q[i] * (1 - hit.g - hit.r) + q[j] * hit.g + q[l] * hit.r; }, near = hit.g > .5 ? j : hit.r > .5 ? l : i;
+    return { p: hit.p, thickness: mix("thickness"), draft: mix("draft"), under: this.values(m.under)[near], feature: this.values(m.feature)[l] };
+  }
+
+  values(at, T = Float32Array) { this.kept = this.kept || new Map(); const k = at[0]; if (!this.kept.has(k)) this.kept.set(k, new T(this.buffer, this.base + at[0], at[1])); return this.kept.get(k); }
+
+  /** place of a point in the picture, in points of the page */
+  project(p) { const { b, c } = this.axes(), q = V3.sub(p, this.target), k = this.canvas; return [k.clientWidth / 2 * (1 + V3.dot(c, q) / (this.zoom * k.clientWidth / k.clientHeight)), k.clientHeight / 2 * (1 - V3.dot(b, q) / this.zoom)]; }
+
+  /** goes to a view, in a quarter of a second */
+  go(to, smooth) {
+    const from = { yaw: this.yaw, pitch: this.pitch, target: this.target, zoom: this.zoom }, end = { ...from, ...to }, t0 = performance.now(), id = this.going = {};
+    let turn = (end.yaw - from.yaw) % (2 * Math.PI); if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
+    const step = () => {
+      if (this.going !== id) return; const x = smooth ? Math.min((performance.now() - t0) / 260, 1) : 1, s = x * x * (3 - 2 * x);
+      this.yaw = from.yaw + turn * s; this.pitch = from.pitch + (end.pitch - from.pitch) * s; this.target = V3.add(from.target, V3.mul(V3.sub(end.target, from.target), s)); this.zoom = from.zoom * Math.pow(end.zoom / from.zoom, s);
+      this.touch(); if (x < 1) requestAnimationFrame(step); else this.going = null;
+    };
+    step();
+  }
+
+  /** the whole of what is visible, or some components with their surroundings */
+  fit(smooth = true, l = null, view = {}) {
+    const old = [this.yaw, this.pitch]; if (view.yaw !== undefined) { this.yaw = view.yaw; this.pitch = view.pitch; }
+    const seen = this.parts.filter(p => p.visible && p.drawn), some = l && l.length ? l : seen.length ? seen : this.parts.filter(p => p.drawn), box = this.boxOf(some), { b, c } = this.axes(), k = this.canvas, q = (k.clientWidth || 4) / (k.clientHeight || 3), m = V3.mul(V3.add(...box), .5), e = V3.sub(box[1], m), h = v => Math.abs(v[0]) * e[0] + Math.abs(v[1]) * e[1] + Math.abs(v[2]) * e[2];
+    let zoom = Math.max(h(b), h(c) / q, 1e-3) * 1.08; if (l && l.length) zoom = Math.min(Math.max(zoom * 1.7, this.radius * .12), this.radius * 1.1);
+    [this.yaw, this.pitch] = old; this.go({ ...view, target: m, zoom }, smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  hands() {
+    const k = this.canvas, on = new Map(); let moved = 0, last = null;
+    const zoomAt = (f, x, y) => { this.going = null; const { b, c } = this.axes(), w = k.clientWidth, h = k.clientHeight, z = Math.min(Math.max(this.zoom * f, this.radius * 2e-4), this.radius * 12), u = (2 * x / w - 1) * w / h, v = 1 - 2 * y / h, d = this.zoom - z; this.target = V3.add(this.target, V3.add(V3.mul(c, u * d), V3.mul(b, v * d))); this.zoom = z; this.touch(); };
+    const move = (dx, dy) => { const { b, c } = this.axes(), s = 2 * this.zoom / k.clientHeight; this.target = V3.add(this.target, V3.add(V3.mul(c, -dx * s), V3.mul(b, dy * s))); this.touch(); };
+    const turn = (dx, dy) => { this.yaw -= dx * .008; this.pitch = Math.min(Math.max(this.pitch + dy * .008, -Math.PI / 2), Math.PI / 2); this.touch(); };
+    k.addEventListener("contextmenu", e => e.preventDefault());
+    k.addEventListener("pointerdown", e => { k.setPointerCapture(e.pointerId); on.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; last = null; this.going = null; });
+    k.addEventListener("pointermove", e => {
+      const p = on.get(e.pointerId); if (!p) return; const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; on.set(e.pointerId, [e.offsetX, e.offsetY]); moved += Math.abs(dx) + Math.abs(dy);
+      if (on.size === 2) { const [a, b] = [...on.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) zoomAt(last / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); last = d; move(dx / 2, dy / 2); }
+      else if (e.buttons & 6 || e.shiftKey || e.ctrlKey) move(dx, dy); else turn(dx, dy);
+    });
+    const up = e => { if (on.delete(e.pointerId) && e.type === "pointerup" && moved < 5 && e.button === 0) { if (this.onplace) this.onplace(this.placeAt(e.offsetX, e.offsetY)); else if (this.onpick) this.onpick(this.pick(e.offsetX, e.offsetY)); } };
+    k.addEventListener("pointerup", up); k.addEventListener("pointercancel", up);
+    k.addEventListener("wheel", e => { e.preventDefault(); zoomAt(Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * .0016), e.offsetX, e.offsetY); }, { passive: false });
+    k.addEventListener("keydown", e => { const s = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key]; if (s) (e.shiftKey ? move : turn)(...s); else if (e.key === "+" || e.key === "=") zoomAt(.8, k.clientWidth / 2, k.clientHeight / 2); else if (e.key === "-") zoomAt(1.25, k.clientWidth / 2, k.clientHeight / 2); else if (e.key === "f") this.fit(); else if (e.key === "Escape") { if (this.onplace) this.onplace(null); else if (this.onpick) this.onpick(-1); } else return; e.preventDefault(); });
+  }
+}
+
+
+</script>
+<script>
+"use strict";
+const SB = "https://uywoijnvqoxyxgtmfdaj.supabase.co", KEY = "sb_publishable_Z5KXMRBTTIqO60N_cIeqSg_xXF8Ikxs", API = SB + "/functions/v1/studio/", PRICE = "$79", PRODUCT = "tooling-prover";
+const h = (tag, set, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(set || {})) if (v !== false && v !== null && v !== undefined) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v === true ? "" : v); e.append(...kids.flat(9).filter(x => x !== null && x !== undefined && x !== false)); return e; };
+const main = document.getElementById("main"), show = (...x) => main.replaceChildren(...x.flat(9).filter(Boolean)), say = (t, kind = "") => h("p", { class: "say " + kind, role: kind === "bad" ? "alert" : "status" }, t), size = n => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " kB";
+let turn = 0; // what was begun for an earlier page does not change a later one
+
+// ---------------------------------------------------------------- sign-in
+const keep = { get() { try { return JSON.parse(localStorage.getItem("gemla-online") || "null"); } catch { return this.mem || null; } }, set(x) { this.mem = x; try { x ? localStorage.setItem("gemla-online", JSON.stringify(x)) : localStorage.removeItem("gemla-online"); } catch { /* this visit only */ } } };
+async function auth(way, body, token) {
+  let r; try { r = await fetch(SB + "/auth/v1/" + way, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body) }); } catch { throw new Error("The sign-in cannot be reached just now."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 429 ? "Please wait a minute before you ask for another code." : way === "verify" ? "This code is not right, or it has expired." : "The sign-in did not work. Please try again."); return j;
+}
+const hold = j => keep.set({ token: j.access_token, again: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000 });
+let renewing = null;
+async function token() {
+  const s = keep.get(); if (!s) return null; if (Date.now() < s.until) return s.token;
+  renewing = renewing || auth("token?grant_type=refresh_token", { refresh_token: s.again }).then(j => { hold(j); return j.access_token; }, () => { keep.set(null); return null; }).finally(() => { renewing = null; }); return renewing;
+}
+class Out extends Error {}
+async function ask(way, body = {}) {
+  const t = await token(); if (!t) throw new Out("Please sign in.");
+  let r; try { r = await fetch(API + way, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ ...body, product: PRODUCT }) }); } catch { throw new Error("The server cannot be reached just now. Please check your connection."); }
+  const j = await r.json().catch(() => ({})); if (r.status === 401) { keep.set(null); throw new Out(j.error); } if (!r.ok) throw new Error(j.error || "The server answers " + r.status + "."); return j;
+}
+const press = (t, f, quiet, more = {}) => { const b = h("button", { type: "button", class: quiet ? "quiet" + (quiet === 2 ? " small" : "") : "", ...more, onclick: async () => { const l = b.textContent; b.disabled = true; b.textContent = "One moment..."; try { await f(b); } catch (e) { fail(e); } b.disabled = false; b.textContent = l; } }, t); return b; };
+function fail(e) { if (e instanceof Out) return signIn(); main.querySelectorAll(".say.bad").forEach(x => x.remove()); const s = say(e.message, "bad"); main.prepend(s); s.scrollIntoView({ block: "nearest" }); }
+
+function signIn() {
+  turn++; document.getElementById("who").textContent = ""; document.getElementById("out").hidden = true;
+  const mail = h("input", { type: "email", id: "mail", autocomplete: "email", required: true }), code = h("input", { type: "text", id: "code", inputmode: "numeric", autocomplete: "one-time-code", pattern: "[0-9]{6,8}", required: true }), said = h("div"), go = h("button", {}, "Send me a code"), box = h("div", {}, h("label", { for: "mail" }, "Email address"), mail);
+  let sent = false;
+  const f = h("form", { onsubmit: async e => {
+    e.preventDefault(); go.disabled = true; said.replaceChildren();
+    try { if (!sent) { await auth("otp", { email: mail.value.trim(), create_user: true }); sent = true; mail.readOnly = true; box.append(h("label", { for: "code" }, "Code from the email"), code); go.textContent = "Sign in"; code.focus(); said.replaceChildren(say("We have sent a code to " + mail.value.trim() + ". It is valid for one hour.", "good")); } else { hold(await auth("verify", { type: "email", email: mail.value.trim(), token: code.value.trim() })); return route(); } } catch (x) { said.replaceChildren(say(x.message, "bad")); }
+    go.disabled = false;
+  } }, box, go);
+  show(h("div", { class: "card narrow" }, h("h1", {}, "Check a customer part"), h("p", {}, "Upload the STEP file from the RFQ and see it in 3D. We review feasibility, run mold flow, and work out up to three options that can be molded. You pay when you download the DFM report."), h("h2", {}, "Sign in with your email"), f, h("div", { style: "margin-top:12px" }, said)));
+}
+document.getElementById("out").addEventListener("click", async () => { const s = keep.get(); keep.set(null); if (s) auth("logout", {}, s.token).catch(() => {}); location.hash = ""; signIn(); });
+
+// ---------------------------------------------------------------- list and upload
+const STATES = { new: "waiting for its file", reading: "is being read", ready: "ready for a check", checking: "is being checked", checked: "checked", failed: "cannot be used" };
+async function home() {
+  const me = ++turn, l = await ask("list"); if (me !== turn) return; who(l.email);
+  const file = h("input", { type: "file", accept: ".stp,.step", id: "file", hidden: true }), allowed = h("input", { type: "checkbox", id: "allowed" }), bar = h("i"), at = h("div", { hidden: true }, h("p", { class: "sub", role: "status" }, "Uploading..."), h("div", { class: "bar" }, bar));
+  const send = async f => {
+    try {
+      if (!allowed.checked) throw new Error("Please confirm first that you may upload this design."); if (!/\.(stp|step)$/i.test(f.name)) throw new Error("Please choose a STEP file (.stp or .step)."); if (f.size > 1e8) throw new Error("This file is larger than 100 MB. Please send the part alone.");
+      at.hidden = false; const p = await ask("new", { name: f.name, bytes: f.size, allowed: true });
+      await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open("PUT", p.put); x.upload.onprogress = e => { bar.style.width = 100 * e.loaded / e.total + "%"; }; x.onload = () => x.status < 300 ? ok() : no(new Error("The upload did not work. Please try again.")); x.onerror = () => no(new Error("The upload was interrupted. Please try again.")); x.send(f); });
+      await ask("uploaded", { id: p.id }); location.hash = "#project=" + p.id;
+    } catch (e) { at.hidden = true; fail(e); } file.value = "";
+  };
+  const drop = h("div", { class: "drop", ondragover: e => { e.preventDefault(); drop.classList.add("over"); }, ondragleave: () => drop.classList.remove("over"), ondrop: e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) send(e.dataTransfer.files[0]); } }, h("p", {}, "Drop the STEP file of one customer part here"), h("button", { type: "button", onclick: () => file.click() }, "Choose a file"), file, h("p", { class: "sub", style: "margin:12px 0 0" }, ".stp or .step, up to 100 MB"), at);
+  file.addEventListener("change", () => file.files[0] && send(file.files[0]));
+  show(h("h1", {}, "Customer parts"), h("div", { class: "card" }, h("h2", {}, "New part"), h("label", { class: "check" }, allowed, h("span", {}, "I may upload this customer design, and it is not export-controlled (ITAR, EAR). For such work, please use the desktop application.")), drop, h("p", { class: "sub", style: "margin:12px 0 0" }, "The file is stored encrypted, no other customer can open it, and you can delete it at any time. After 90 days it is deleted by itself.")),
+    l.projects.length ? h("div", { class: "card" }, h("h2", {}, "Projects"), l.projects.map(p => h("a", { class: "item", href: "#project=" + p.id }, h("b", {}, p.name), h("span", { class: "sub" }, p.paid ? "export open" : STATES[p.state]), h("span", { class: "sub" }, new Date(p.created).toLocaleDateString("en-US", { month: "short", day: "numeric" }))))) : null);
+}
+function who(mail) { document.getElementById("who").textContent = mail; document.getElementById("out").hidden = false; }
+
+// ---------------------------------------------------------------- one project
+async function project(id) {
+  const me = ++turn; let scene = null, drawn = "";
+  const pic = h("div", {}), side = h("div", {}), title = h("h1", {}), head = h("div", { class: "row", style: "justify-content:space-between;margin-bottom:12px" }, title, press("Delete", async () => { if (!confirm("Delete this project with its files? This cannot be undone.")) return; await ask("delete", { id }); location.hash = ""; }, 2));
+  show(h("p", {}, h("a", { class: "back", href: "#" }, "\u2190 Customer parts")), head, h("div", { class: "two" }, h("div", { class: "card" }, pic), h("div", { class: "card" }, side))); pic.append(say("One moment..."));
+  for (;;) {
+    const p = await ask("look", { id }); if (me !== turn) return; title.textContent = p.name; who(p.email);
+    if (p.model && !scene) { try { scene = await model(pic, p.model, p.info.loose); } catch (e) { pic.replaceChildren(say(e.message, "bad")); scene = {}; } if (me !== turn) return; }
+    if (!p.model && p.state !== "failed") pic.replaceChildren(say(p.state === "new" ? "The file did not arrive. Please add the part again." : "We are reading your CAD model. This takes a few seconds."));
+    if (p.state === "failed") pic.replaceChildren(say(p.words || "This model cannot be used.", "bad"));
+    const now = JSON.stringify([p.state, p.open, p.words, p.result]); if (now !== drawn) { drawn = now; side.replaceChildren(...panel(p, () => project(id))); }
+    if (p.state !== "reading" && p.state !== "checking") return;
+    const b = side.querySelector(".bar i"); if (b && p.since !== null) b.style.width = 95 * (1 - Math.exp(-p.since / 30)) + "%";
+    await new Promise(r => setTimeout(r, 2000)); if (me !== turn) return;
+  }
+}
+function panel(p, again) {
+  const l = [], f = p.info && p.info.features, n = (k, one, many) => f[k] ? f[k] + " " + (f[k] === 1 ? one : many) : null;
+  const more = h("p", {}, h("a", { class: "back", href: "#" }, "Add another file"));
+  if (p.state === "failed") return [h("h2", {}, "Your part"), h("p", {}, "Please ask the customer for a new export of the part, and add it as a new file."), more];
+  if (p.info) l.push(h("h2", {}, "Your part"), h("p", { class: "sub" }, [p.info.size.map(x => x.toFixed(1)).join(" \u00d7 ") + " mm", [n("wall", "wall", "walls"), n("rib", "rib", "ribs"), n("boss", "boss", "bosses"), n("hole", "opening", "openings")].filter(Boolean).join(", ")].filter(Boolean).join("; ")));
+  if (p.info && p.info.note) return [...l, say(p.info.note), more];
+  if (p.state === "checking") return [...l, h("p", { role: "status" }, "Checking and simulating your part. This usually takes one to two minutes. You can close this page and come back."), h("div", { class: "bar" }, h("i"))];
+  if (p.words && p.state === "ready") l.push(say(p.words, "bad"));
+  if (p.state === "checked") {
+    const r = p.result.rules, all = r.pass + r.fail + r.unresolved, o = p.result.options, low = Math.min(...o.map(x => x.fail));
+    l.push(h("h2", {}, r.fail ? r.fail + " of " + all + " requirements need a change" : r.unresolved ? "No requirement needs a change" : "All requirements are met"), h("div", { class: "nums" }, h("div", { class: "good" }, h("b", {}, r.pass), h("span", {}, "met")), h("div", { class: "bad" }, h("b", {}, r.fail), h("span", {}, "need a change")), h("div", { class: "warn" }, h("b", {}, r.unresolved), h("span", {}, "need a value"))));
+    if (o.length && low < r.fail) l.push(h("p", {}, "We found " + (o.length === 1 ? "one way" : o.length + " ways") + " to improve this design. The best one leaves " + (low ? low + " of " + r.fail + " findings open." : "none of the " + r.fail + " findings open.")));
+    l.push(h("h2", {}, p.open ? "Your DFM report" : "In the DFM report"), h("ul", { class: "lock" + (p.open ? " open" : "") }, ["Every change to ask the customer for, with place, value and limit", o.length ? "The improvements, side by side, with what to change" : null, "Simulation of filling, weld lines and warpage", "Table of your part with all measured values", "Page for the browser and slides for PowerPoint"].filter(Boolean).map(x => h("li", {}, x))));
+    l.push(p.open ? press("Download the report", async () => { const a = h("a", { href: (await ask("take", { id: p.id })).get }); document.body.append(a); a.click(); a.remove(); }) : p.product === PRODUCT ? press("Get the report for " + PRICE, async () => { const b = await ask("buy", { id: p.id }); if (b.go) (inside || window).location.href = b.go; else again(); }) : h("button", { type: "button", disabled: true }, "DFM report, " + PRICE + ": coming soon"));
+    l.push(h("p", { class: "sub", style: "margin:10px 0 18px" }, p.open === "access" ? "Included in your 30-day access." : p.open ? "Paid. You can check this file again with other settings at no further charge." : "One payment for this part, with every resin and gate you try for it. Included in 30-day access."));
+  }
+  if (p.state === "ready" || p.state === "checked") {
+    const s = p.settings || {}, resin = h("select", { id: "resin" }, h("option", { value: "" }, "Please choose"), ["ABS", "PC", "PETG", "PP", "PA", "POM", "PS", "HDPE", "LDPE"].map(x => h("option", { selected: s.resin === x }, x))), wall = h("select", { id: "wall" }, h("option", { value: "" }, "Let the program choose"), p.info.walls.map(x => h("option", { value: x, selected: s.wall === x }, "Wall " + x.toLowerCase())));
+    l.push(h("h2", {}, p.state === "checked" ? "Check with other settings" : "Check this part"), h("label", { for: "resin" }, "Resin"), resin, h("label", { for: "wall" }, "Gate"), wall, press(p.state === "checked" ? "Check again" : "Run the check", async () => { if (!resin.value) { resin.focus(); throw new Error("Please choose a resin."); } await ask("check", { id: p.id, resin: resin.value, wall: wall.value }); again(); }, p.state === "checked"), h("p", { class: "sub", style: "margin:12px 0 0" }, "The simulation uses typical values of the resin family. It compares designs; the release for production stays with your engineers."));
+  }
+  return l;
+}
+async function model(box, url, loose) {
+  const r = await fetch(url); if (!r.ok) throw new Error("The 3D model cannot be loaded (" + r.status + ")."); const b = await r.arrayBuffer(), k = h("canvas", { tabindex: "0", "aria-label": "Your part in 3D. Arrow keys turn it, plus and minus zoom." });
+  box.replaceChildren(h("div", { class: "pic" }, k)); const s = new Scene(k, b); s.parts.forEach(p => { p.colour = [.62, .70, .80]; }); if (loose) s.edges = false; // the edges of thousands of small faces would cover the part
+  const H = Math.PI / 2, to = (y, p) => () => s.fit(true, null, { yaw: y, pitch: p }), v = (t, f) => h("button", { type: "button", class: "quiet small", onclick: f }, t), range = h("input", { type: "range", min: 0, max: 1000, value: 500, "aria-label": "place of the section", disabled: true }), axis = h("select", { "aria-label": "section" }, ["No section", "Section X", "Section Y", "Section Z"].map((t, i) => h("option", { value: i }, t)));
+  const cut = () => { const a = Number(axis.value) - 1; range.disabled = a < 0; s.cut = a < 0 ? null : { axis: a, at: range.value / 1000, flip: s.axes().a[a] < 0 }; s.touch(); }; axis.addEventListener("change", cut); range.addEventListener("input", cut);
+  box.append(h("div", { class: "tools" }, v("3D", to(-.9, .5)), v("Front", to(-H, 0)), v("Right", to(0, 0)), v("Top", to(-H, H)), v("Bottom", to(-H, -H)), axis, range)); s.fit(false); s.touch(); return s;
+}
+
+let first = true;
+function route() {
+  const m = location.hash.match(/^#project=([0-9a-f-]{36})$/); if (inside) inside.history.replaceState(inside.history.state, "", inside.location.pathname + inside.location.search + (m ? m[0] : ""));
+  (m ? project(m[1]) : home()).catch(fail); if (!first) main.focus({ preventScroll: true }); first = false;
+}
+addEventListener("hashchange", () => keep.get() ? route() : signIn());
+if (foreign) show(h("div", { class: "card narrow" }, h("p", {}, "Please open this page at its own address."), h("a", { class: "button", href: location.href, target: "_blank", rel: "noopener" }, "Open"))); else if (keep.get()) route(); else signIn();
+</script>
+</body>
+</html>
